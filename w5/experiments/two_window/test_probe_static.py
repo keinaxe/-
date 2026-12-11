@@ -19,6 +19,15 @@ class ProbeText(unittest.TestCase):
         s=(P/'offline_probe.j').read_text()
         for token in ('integer source, integer count','W5O_unknownSource=W5O_unknownSource+count','W5O_unknownTarget=W5O_unknownTarget+count'):
             self.assertIn(token,s)
+    def test_event_count_clamped_before_accounting(self):
+        s=(P/'offline_probe.j').read_text()
+        self.assertLess(s.index('set count=W5O_cap'),s.index('set W5O_unknownTarget=W5O_unknownTarget+count'))
+        self.assertIn('if W5O_cap!=16 then',s)
+        self.assertIn('if truncated then',s)
+    def test_max_int_scenario_exists_but_is_not_runtime_execution(self):
+        s=(P/'offline_driver.j').read_text()
+        self.assertIn('W5O_Events(-1,-1,2147483647,0.10)',s)
+        self.assertIn('W5O_overflow!=2147483631',s)
     def test_driver_contains_overflow_and_abort_examples(self):
         s=(P/'offline_driver.j').read_text()
         self.assertIn('W5O_Events(-1,3,17,0.10)',s)

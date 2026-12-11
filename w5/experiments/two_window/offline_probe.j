@@ -107,6 +107,7 @@ function W5O_Begin takes integer a, integer b, integer c, integer ga, integer gb
 endfunction
 function W5O_Events takes integer role, integer source, integer count, real at returns nothing
     local integer index=0
+    local boolean truncated=false
     if W5O_phase!=1 and W5O_phase!=2 and W5O_phase!=3 and W5O_phase!=4 then
         return
     endif
@@ -114,6 +115,18 @@ function W5O_Events takes integer role, integer source, integer count, real at r
         set W5O_phase=7
         set W5O_reason=4
         return
+    endif
+    // The synthetic sketch only supports a fixed limit and one terminal batch.
+    // Clamp before adding so an oversized positive count is never added to counters.
+    if W5O_cap!=16 then
+        set W5O_phase=7
+        set W5O_reason=4
+        return
+    endif
+    if count>W5O_cap then
+        set W5O_overflow=count-W5O_cap
+        set count=W5O_cap
+        set truncated=true
     endif
     set W5O_last=at
     set W5O_lastTarget=role
@@ -134,8 +147,7 @@ function W5O_Events takes integer role, integer source, integer count, real at r
         endif
         set W5O_events[index+role]=W5O_events[index+role]+count
     endif
-    if count>W5O_cap then
-        set W5O_overflow=count-W5O_cap
+    if truncated then
         set W5O_phase=7
         set W5O_reason=5
     else

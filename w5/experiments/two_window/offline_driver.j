@@ -50,7 +50,15 @@ function W5O_Driver takes nothing returns integer
         set errors=errors+1
     endif
     call W5O_Events(-1,3,17,0.10)
-    if W5O_phase!=7 or W5O_overflow!=1 or W5O_unknownTarget!=17 or W5O_unknownSource!=17 then
+    if W5O_phase!=7 or W5O_overflow!=1 or W5O_unknownTarget!=16 or W5O_unknownSource!=16 then
+        set errors=errors+1
+    endif
+    call W5O_Reset()
+    if not W5O_Start(true,1,2,3,1,1,1) then
+        set errors=errors+1
+    endif
+    call W5O_Events(-1,-1,2147483647,0.10)
+    if W5O_phase!=7 or W5O_overflow!=2147483631 or W5O_unknownTarget!=16 or W5O_unknownSource!=16 then
         set errors=errors+1
     endif
     call W5O_Reset()
