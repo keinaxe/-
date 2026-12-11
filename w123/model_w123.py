@@ -67,6 +67,37 @@ class Fire:
             self.alive = False
 
 
+@dataclass
+class Slow:
+    """Модель замедления W1 (dummy 'TVIS' на базе Aslo).
+
+    Не моделируется движок: предполагается «сильнейшее замедление действует,
+    слабейшее не складывается», как у стандартных Warcraft-замедлений.
+    Это ГИПОТЕЗА для игровой проверки, а не подтверждённое поведение.
+    """
+    percent: float
+    ends_at: float
+    tag: str = 'TVIS'
+
+    def speed_factor(self, now: float) -> float:
+        return 1.0 - self.percent if now < self.ends_at else 1.0
+
+
+def slowdown_stack():
+    """Сосуществование: наш TVIS + чужое замедление 25% (например, от другой системы)."""
+    timeline = [(0.0, 'W1 30%'), (1.0, 'чужое 25%'), (3.0, 'W1 истекает'), (3.5, 'чужое истекает')]
+    ours = Slow(0.30, 3.0)
+    other = Slow(0.25, 3.5, tag='OTHER')
+    print('=== W1: сосуществование замедлений (гипотеза, не измерение) ===')
+    for t in (0.5, 1.5, 2.9, 3.2, 3.6, 4.0):
+        f1, f2 = ours.speed_factor(t), other.speed_factor(t)
+        strongest = min(f1, f2)
+        print(f'  t={t:4.1f}с  W1={f1:.2f}  чужое={f2:.2f}  '
+              f'ожидаемая скорость={strongest:.2f}  (если складывать — {f1 * f2:.2f})')
+    print('  Проверить в игре: GetUnitMoveSpeed на 0.5/1.5/2.9/3.2/3.6 с; '
+          'ожидание — 0.70, 0.70, 0.70, 0.75, 1.00 от базовой.')
+
+
 def report():
     print('=== Формулы: ранг 1 / 20, ловкость 0/40/100 ===')
     for name, fn in (('W1 лёд', ice_raw), ('W2 огонь', fire_raw), ('W3 яд', poison_raw)):
@@ -113,6 +144,8 @@ def report():
     while p.alive:
         p.tick()
     print('последний импульс на', p.pulses[-1][0], 'с; импульсов', len(p.pulses))
+
+    slowdown_stack()
 
     print('\n=== Граница радиуса (геометрия) ===')
     for d in (0, 274, 275, 276):
