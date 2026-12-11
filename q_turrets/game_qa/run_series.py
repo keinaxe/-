@@ -60,19 +60,32 @@ def main():
         manifest=json.loads((caseout/'manifest.json').read_text())
         (results/(a.tag+'-'+name+'-manifest.json')).write_text(json.dumps(manifest,indent=2))
         subprocess.run([str(root/'runtime/wine-11.23-amd64-wow64/bin/wineserver'),'-k'],env=env)  # rc=1 is normal when no server remains
+        subprocess.run([str(root/'runtime/wine-11.23-amd64-wow64/bin/wineserver'),'-w'],env=env,timeout=15)
         target=game/'Maps/QA'/'q-agent2-series.w3x';shutil.copyfile(caseout/(name+'.w3x'),target)
         log=game/'Logs/Agent2'/(name+'.pld');log.parent.mkdir(parents=True,exist_ok=True)
         if log.exists():log.unlink()
         print('LAUNCH',a.tag,name,'map',manifest['qa_map_sha256'],flush=True)
         logfile=(results/(a.tag+'-'+name+'-wine.txt')).open('w')
         proc=subprocess.Popen(['/home/user/work/warcraft_runtime/run-warcraft.sh','-loadfile','Maps\\QA\\q-agent2-series.w3x'],env=env,stdout=logfile,stderr=subprocess.STDOUT)
-        # The game window appears before/during loading; send a bounded input
-        # sequence. Keys do not invoke abilities or visit network/other heroes.
-        window=subprocess.run(['xdotool','search','--sync','--onlyvisible','--name','^Warcraft III$'],env=env,stdout=subprocess.PIPE,text=True,timeout=40).stdout.strip().splitlines()[0]
-        subprocess.run(['xdotool','windowfocus','--sync',window],env=env,check=True)
-        keys=subprocess.Popen(['xdotool','key','--clearmodifiers','--repeat','40','--delay','500','space','Escape'],env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+        keys=None
         record=dict(tag=a.tag,case=name,manifest=manifest,pid=proc.pid)
         try:
+            # Wine creates/destroys temporary X windows during startup. xdotool
+            # can exit with BadWindow while enumerating them; retry the GUI
+            # lookup at most 5 times, not the gameplay experiment.
+            focused=False
+            for attempt in range(5):
+                search=subprocess.run(['xdotool','search','--sync','--onlyvisible','--name','^Warcraft III$'],env=env,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,timeout=40)
+                found=search.stdout.strip().splitlines()
+                if not found:
+                    continue
+                focus=subprocess.run(['xdotool','windowfocus','--sync',found[0]],env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+                if focus.returncode==0:
+                    focused=True
+                    break
+            if not focused:
+                raise RuntimeError('No stable Warcraft input window')
+            keys=subprocess.Popen(['xdotool','key','--clearmodifiers','--repeat','40','--delay','500','space','Escape'],env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
             text=wait_file(log,150)
             (results/(a.tag+'-'+name+'.pld')).write_text(text)
             lines=[x for x in text.splitlines() if 'Q2 ' in x]
@@ -84,8 +97,9 @@ def main():
             print('FAILED',a.tag,name,repr(e),flush=True)
             subprocess.run(['import','-window','root',str(results/(a.tag+'-'+name+'-failure.png'))],env=env)
         finally:
-            if keys.poll() is None:keys.terminate()
+            if keys is not None and keys.poll() is None:keys.terminate()
             subprocess.run([str(root/'runtime/wine-11.23-amd64-wow64/bin/wineserver'),'-k'],env=env)
+            subprocess.run([str(root/'runtime/wine-11.23-amd64-wow64/bin/wineserver'),'-w'],env=env,timeout=15)
             try:proc.wait(timeout=10)
             except subprocess.TimeoutExpired:proc.terminate()
             logfile.close()
