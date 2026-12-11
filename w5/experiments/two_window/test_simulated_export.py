@@ -31,11 +31,28 @@ class SimulatedBridge(unittest.TestCase):
     def test_export_is_copy_not_live_reference(self):
         c=done();data=export_simulated_pass(c);data['windows'][0]['before']['hero']['hp']=55
         self.assertEqual(c.windows[0].before['hero'],100.0)
-    def test_public_identity_can_be_forged_after_pass(self):
-        c=done();c.refs['hero']=Ref('fabricated',9);data=export_simulated_pass(c)
-        # Ref samples are reconstructed, so an internally forged model cannot be authenticated.
-        self.assertEqual(data['windows'][0]['before']['hero']['id'],'fabricated')
-        self.assertEqual(classify(data)[0],'PASS')
+    def test_changed_refs_before_sampling_is_incomplete(self):
+        c=Controller();c.start(True,R,0);c.refs['hero']=Ref('fabricated',9)
+        self.assertFalse(c.begin_window(s(),1));self.assertEqual((c.phase,c.reason),(Phase.INCOMPLETE,'REGISTERED_REFS_CHANGED'))
+    def test_changed_refs_before_event_is_incomplete(self):
+        c=Controller();c.start(True,R,0);c.refs['hero']=Ref('fabricated',9);c.damage_event(R['ally'],None,0.5)
+        self.assertEqual((c.phase,c.reason),(Phase.INCOMPLETE,'REGISTERED_REFS_CHANGED'))
+    def test_changed_registration_rejected(self):
+        c=done();c.refs['hero']=Ref('fabricated',9)
+        with self.assertRaises(InvalidSnapshot):export_simulated_pass(c)
+    def test_changed_captured_identity_rejected(self):
+        c=done();c.windows[0].before_samples['hero']=Sample(Ref('fabricated',9),100.0)
+        with self.assertRaises(InvalidSnapshot):export_simulated_pass(c)
+    def test_snapshot_values_unchanged_after_input_mapping_mutated(self):
+        c=Controller();c.start(True,R,0);v=s();c.begin_window(v,1);v['hero']=Sample(Ref('wrong',9),20.0)
+        self.assertEqual(c.windows[0].before_samples['hero'],Sample(R['hero'],100.0))
+    def test_in_process_complete_forgery_remains_possible(self):
+        c=done();ref=Ref('fabricated',9);c.refs['hero']=ref
+        c.registered=tuple((r,ref if r=='hero' else obj) for r,obj in c.registered)
+        for w in c.windows:
+            w.before_samples['hero']=Sample(ref,100.0);w.after_samples['hero']=Sample(ref,100.0)
+        # Mutable Python objects are not signed, and this is not game evidence.
+        self.assertEqual(classify(export_simulated_pass(c))[0],'PASS')
     def test_hidden_intermediate_event_remains_undetectable(self):
         c=done();self.assertEqual(classify(export_simulated_pass(c))[0],'PASS')
         # Neither exporter nor classifier can detect an event never delivered to this model.

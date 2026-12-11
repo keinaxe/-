@@ -39,6 +39,8 @@ class Sample:
 class Window:
     before: dict[str, float] = field(default_factory=dict)
     after: dict[str, float] = field(default_factory=dict)
+    before_samples: dict[str, Sample] = field(default_factory=dict)
+    after_samples: dict[str, Sample] = field(default_factory=dict)
     events: dict[str, int] = field(default_factory=lambda: dict.fromkeys(ROLES, 0))
     changed: dict[str, bool] = field(default_factory=dict)
     started_at: float | None = None
@@ -52,6 +54,7 @@ class Controller:
         self.phase = Phase.IDLE
         self.reason = ''
         self.refs: dict[str, Ref] = {}
+        self.registered: tuple[tuple[str, Ref], ...] = ()
         self.owned: set[Ref] = set()
         self.windows = [Window(), Window()]
         self.early_events = 0
@@ -83,11 +86,18 @@ class Controller:
             or len({r.identity for r in refs.values()}) != 3):
             self._terminal(Phase.INCOMPLETE, 'REFS_INVALID'); return False
         self.refs = dict(refs)
+        self.registered = tuple((r, refs[r]) for r in ROLES)
         self.owned = set(refs.values())  # model inputs declare ownership; not proven
         self.phase = Phase.SETUP
         return True
 
+    def _refs_intact(self) -> bool:
+        if dict(self.registered) != self.refs:
+            self._terminal(Phase.INCOMPLETE, 'REGISTERED_REFS_CHANGED'); return False
+        return True
+
     def _samples(self, samples: Mapping[str, Sample]) -> dict[str, float] | None:
+        if not self._refs_intact(): return None
         if not isinstance(samples, Mapping) or set(samples) != set(ROLES):
             self._terminal(Phase.INCOMPLETE, 'SAMPLE_MISSING'); return None
         result = {}
@@ -109,6 +119,7 @@ class Controller:
         if i and any(values[r] != self.windows[0].after[r] for r in ROLES):
             self._terminal(Phase.FAIL, 'GAP_HP_CHANGED'); return False
         self.windows[i].before = values
+        self.windows[i].before_samples = {r: samples[r] for r in ROLES}
         self.windows[i].started_at = at
         self.phase = (Phase.WINDOW1, Phase.WINDOW2)[i]
         return True
@@ -120,6 +131,7 @@ class Controller:
         """A delivered batch may already overflow before fail-stop takes effect."""
         if self.phase not in (Phase.SETUP, Phase.WINDOW1, Phase.GAP, Phase.WINDOW2): return
         if not self._time(at): return
+        if not self._refs_intact(): return
         if (not isinstance(events, list) or any(not isinstance(event, tuple) or len(event) != 2
                 or not valid_ref(event[0]) or (event[1] is not None and not valid_ref(event[1]))
                 for event in events)):
@@ -153,6 +165,7 @@ class Controller:
         values = self._samples(samples)
         if values is None: return False
         w.after, w.ended_at = values, at
+        w.after_samples = {r: samples[r] for r in ROLES}
         w.changed = {r: w.before[r] != values[r] for r in ROLES}
         if any(w.changed.values()):
             self._terminal(Phase.FAIL, 'HP_CHANGED'); return False
