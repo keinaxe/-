@@ -34,6 +34,12 @@ class StaticChecks(unittest.TestCase):
         self.assertIn('if damageAction==null then',s)
         self.assertIn('TimerGetElapsed(W5K_clock)>=10.00',s)
         self.assertIn('TimerGetRemaining(W5K_clock)<5.00',s)
+    def test_explicit_fail_fast_guards_in_source(self):
+        s=section('W5K_Start')
+        self.assertLess(s.index('if TimerGetRemaining(W5K_clock)<=0.00 then'),s.index('set W5K_enemy=CreateUnit('))
+        self.assertLess(s.index('if W5K_enemy==null or enemyEvent==null then'),s.index('set W5K_ally=CreateUnit('))
+        self.assertIn('K ENEMY FAIL',s)
+        self.assertIn('K ALLY FAIL',s)
     def test_no_damage_or_field_calls(self):
         self.assertNotIn('UnitDamageTarget(', S)
         self.assertNotIn('TV_VoidTick(', S)

@@ -168,41 +168,51 @@ function W5K_Start takes nothing returns nothing
                             call W5K_Dispose()
                             call W5K_Send("K ACTION FAIL")
                         else
-                        call TimerStart(W5K_clock,20.00,false,function W5K_ClockExpire)
-                        set W5K_enemy=CreateUnit(Player(10),'tvDT',x+180.00,y,0.00)
-                        if W5K_enemy!=null then
-                            set enemyEvent=TriggerRegisterUnitEvent(W5K_damage,W5K_enemy,EVENT_UNIT_DAMAGED)
-                        endif
-                        set W5K_ally=CreateUnit(Player(0),'tvDT',x-180.00,y,0.00)
-                        if W5K_ally!=null then
-                            set allyEvent=TriggerRegisterUnitEvent(W5K_damage,W5K_ally,EVENT_UNIT_DAMAGED)
-                        endif
-                        if W5K_enemy==null or W5K_ally==null or enemyEvent==null or allyEvent==null then
-                            call W5K_Dispose()
-                            call W5K_Send("K CREATE FAIL")
-                        elseif not IsUnitEnemy(W5K_enemy,Player(0)) or not IsUnitAlly(W5K_ally,Player(0)) then
-                            call W5K_Dispose()
-                            call W5K_Send("K OWNER FAIL")
-                        else
-                            call PauseUnit(W5K_enemy,true)
-                            call PauseUnit(W5K_ally,true)
-                            call SetUnitPathing(W5K_enemy,false)
-                            call SetUnitPathing(W5K_ally,false)
-                            call SetUnitX(W5K_enemy,x+180.00)
-                            call SetUnitY(W5K_enemy,y)
-                            call SetUnitX(W5K_ally,x-180.00)
-                            call SetUnitY(W5K_ally,y)
-                            set W5K_enemyInitial=GetWidgetLife(W5K_enemy)
-                            set W5K_allyInitial=GetWidgetLife(W5K_ally)
-                            set W5K_preInitial=W5K_events
-                            if TimerGetElapsed(W5K_clock)>=10.00 or TimerGetRemaining(W5K_clock)<5.00 then
+                            call TimerStart(W5K_clock,20.00,false,function W5K_ClockExpire)
+                            if TimerGetRemaining(W5K_clock)<=0.00 then
                                 call W5K_Dispose()
                                 call W5K_Send("K CLOCK FAIL")
                             else
-                                call TimerStart(W5K_end,3.00,false,function W5K_End)
-                                call W5K_Send("K START")
+                                set W5K_enemy=CreateUnit(Player(10),'tvDT',x+180.00,y,0.00)
+                                if W5K_enemy!=null then
+                                    set enemyEvent=TriggerRegisterUnitEvent(W5K_damage,W5K_enemy,EVENT_UNIT_DAMAGED)
+                                endif
+                                if W5K_enemy==null or enemyEvent==null then
+                                    call W5K_Dispose()
+                                    call W5K_Send("K ENEMY FAIL")
+                                else
+                                    set W5K_ally=CreateUnit(Player(0),'tvDT',x-180.00,y,0.00)
+                                    if W5K_ally!=null then
+                                        set allyEvent=TriggerRegisterUnitEvent(W5K_damage,W5K_ally,EVENT_UNIT_DAMAGED)
+                                    endif
+                                    if W5K_ally==null or allyEvent==null then
+                                        call W5K_Dispose()
+                                        call W5K_Send("K ALLY FAIL")
+                                    elseif not IsUnitEnemy(W5K_enemy,Player(0)) or not IsUnitAlly(W5K_ally,Player(0)) then
+                                        call W5K_Dispose()
+                                        call W5K_Send("K OWNER FAIL")
+                                    else
+                                        call PauseUnit(W5K_enemy,true)
+                                        call PauseUnit(W5K_ally,true)
+                                        call SetUnitPathing(W5K_enemy,false)
+                                        call SetUnitPathing(W5K_ally,false)
+                                        call SetUnitX(W5K_enemy,x+180.00)
+                                        call SetUnitY(W5K_enemy,y)
+                                        call SetUnitX(W5K_ally,x-180.00)
+                                        call SetUnitY(W5K_ally,y)
+                                        set W5K_enemyInitial=GetWidgetLife(W5K_enemy)
+                                        set W5K_allyInitial=GetWidgetLife(W5K_ally)
+                                        set W5K_preInitial=W5K_events
+                                        if TimerGetElapsed(W5K_clock)>=10.00 or TimerGetRemaining(W5K_clock)<5.00 then
+                                            call W5K_Dispose()
+                                            call W5K_Send("K CLOCK FAIL")
+                                        else
+                                            call TimerStart(W5K_end,3.00,false,function W5K_End)
+                                            call W5K_Send("K START")
+                                        endif
+                                    endif
+                                endif
                             endif
-                        endif
                         endif
                     endif
                 endif
