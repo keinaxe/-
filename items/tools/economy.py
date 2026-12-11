@@ -88,6 +88,13 @@ def main(argv):
     for (rank, trait), codes in sorted(ranks.items()):
         print('  ранг %d, trait %d: %2d типов' % (rank, trait, len(codes)))
 
+    if '--check-wave1' in argv:
+        r = wave1_check()
+        print('наблюдение (Бета-тестер 2): %d -> %d' % (r['start'], r['observed']))
+        print('модель:                      %+d = %d' % (r['model_delta'], r['model_total']))
+        print('совпало:', 'ДА' if r['match'] else 'НЕТ')
+        return 0 if r['match'] else 1
+
     if '--expected' in argv:
         print('ожидаемый доход по волнам (модель, казначей 20%, trait4 1/5):')
         print('%6s %7s %9s %9s %9s' % ('волна', 'мобов', 'с мобов', 'казначей', 'итого'))
@@ -129,6 +136,20 @@ def main(argv):
 
 
 # --- модель дохода волны (из кода, не игровой тест) -------------------------
+
+def wave1_check():
+    """Контроль по независимому наблюдению: 500 -> 620 после волны 1.
+
+    Бета-тестер 2 (#14): на неизменённой карте золото 500 -> 620.
+    Модель: 2 обычных x 6 + 1 элита(ранг 2) x 8 + 100 за волну = 120.
+    """
+    w = 1
+    n = wave_creatures(w)
+    e = wave_elites(w)
+    total = (n - e) * bounties(w) + e * bounties(w, 2) + 100
+    return {'observed': 620, 'start': 500, 'model_delta': total,
+            'model_total': 500 + total, 'match': 500 + total == 620}
+
 
 def wave_creatures(w, humans=1):
     """Сколько мобов создаёт волна. Trig_WaveStart_01_Actions."""
