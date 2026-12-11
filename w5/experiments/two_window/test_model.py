@@ -68,6 +68,29 @@ class TwoWindow(unittest.TestCase):
         c=ready();c.begin_window(samples(),1);c.end_window(samples(),4);c.begin_window(samples(),4);c.end_window(samples(),7)
         # An unreported intermediate event/temporary HP change leaves the same inputs and result.
         self.assertEqual(c.phase,Phase.PASS)
+    def test_start_copies_ref_mapping(self):
+        refs=dict(REFS);c=Controller();c.start(True,refs,0);refs['ally']=Ref('tampered',5)
+        self.assertEqual(c.refs['ally'],REFS['ally'])
+    def test_snapshot_values_are_copied(self):
+        c=ready();s=samples();c.begin_window(s,1);s['hero']=Sample(REFS['hero'],1.0)
+        self.assertEqual(c.windows[0].before['hero'],100.0)
+    def test_source_unknown_does_not_hide_event(self):
+        c=ready();c.begin_window(samples(),1);c.damage_event(REFS['enemy'],Ref('intruder',1),2)
+        self.assertEqual(c.records,[('WINDOW1','enemy','UNKNOWN')]);self.assertEqual(c.phase,Phase.FAIL)
+    def test_late_events_after_terminal_are_not_counted(self):
+        c=ready();c.begin_window(samples(),1);c.damage_event(REFS['enemy'],None,2);c.damage_event(REFS['ally'],None,2.1)
+        self.assertEqual((c.phase,c.total_events,c.windows[0].events['ally']),(Phase.FAIL,1,0))
+    def test_nonfinite_clock_stops(self):
+        for clock in (math.nan,math.inf,-math.inf):
+            c=ready();self.assertFalse(c.begin_window(samples(),clock));self.assertEqual(c.reason,'CLOCK_INVALID')
+    def test_repeated_callbacks_do_not_restart(self):
+        c=ready();c.begin_window(samples(),1);c.end_window(samples(),4)
+        self.assertFalse(c.end_window(samples(),4));self.assertEqual(c.phase,Phase.GAP)
+    def test_second_window_short_is_incomplete(self):
+        c=ready();c.begin_window(samples(),1);c.end_window(samples(),4);c.begin_window(samples(),5);c.end_window(samples(),7.9)
+        self.assertEqual((c.phase,c.reason),(Phase.INCOMPLETE,'SHORT_WINDOW'));self.assertEqual(c.windows[1].after,{})
+    def test_failed_preflight_has_no_owned_cleanup(self):
+        c=Controller();c.start(False,REFS,0);self.assertEqual(c.cleanup(),());self.assertEqual(c.phase,Phase.INCOMPLETE)
     def test_pass_and_terminal_immutable(self):
         c=ready();c.begin_window(samples(),1);c.end_window(samples(),4);c.begin_window(samples(),4);c.end_window(samples(),7);c.abort();c.damage_event(REFS['enemy'],None,8);self.assertEqual(c.phase,Phase.PASS)
 if __name__=='__main__':unittest.main()

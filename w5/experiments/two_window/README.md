@@ -12,7 +12,7 @@ For reproducibility, on Python 3.13.18:
 python3 -m unittest discover -s w5/experiments/two_window -p 'test_*.py' -v
 ```
 
-Result: **26/26** (23 model + 3 static source checks). Coverage includes two same-session windows and unchanged HP, fractional change, early/in-window/gap event, missing/replaced refs and duplicate identity, timeout/abort, overflow, retry, clocks, idempotent own-only cleanup. Three tests are deliberate limitations: undelivered pre-setup event and unobserved intermediate change can still yield PASS; a falsely declared foreign ref is treated as owned, so actual ownership **must be independently established**. It demonstrates why a software model cannot independently prove those inputs. `float32` test shows that Python values 5000.0 and 5000.000001 collapse to the same synthetic binary32 observation: unchanged sampled values do not rule out a change below observation precision.
+Result: **34/34** (31 model + 3 static source checks). Coverage includes two same-session windows and unchanged HP, fractional change, early/in-window/gap event, missing/replaced refs and duplicate identity, timeout/abort, overflow, retry, clocks, idempotent own-only cleanup. Three tests are deliberate limitations: undelivered pre-setup event and unobserved intermediate change can still yield PASS; a falsely declared foreign ref is treated as owned, so actual ownership **must be independently established**. It demonstrates why a software model cannot independently prove those inputs. `float32` test shows that Python values 5000.0 and 5000.000001 collapse to the same synthetic binary32 observation: unchanged sampled values do not rule out a change below observation precision.
 
 Python floats are host double precision; `float32()` is an optional explicit test conversion, not a claim about Warcraft/JASS runtime. Exact input comparisons occur before conversion for output; this avoids the `R2I` truncation identified in control3, but may still miss changes lost before observation. Tolerances, damage event behavior, timers and representable reals in Warcraft 1.26 have **not** been experimentally established. `PASS` does not rule out changes between samples, events before registration, false supplied identities/ownership, or unreported triggers. `preflight=True` is a caller assertion, not verification. A real monitor requires separately audited event hooks, allocation, liveness, deterministic owned-only cleanup and actual clock/watchdog behavior. No such adapter is supplied.
 
@@ -29,9 +29,13 @@ The driver is an expected-value sketch (pass two windows; fractional change; ear
 Result: parse successful **12866 lines total** (2418 common + 10230 Blizzard + 175 probe + 43 driver), exit 0. This validates syntax/type names only, not execution or numerical behavior. pjass executable SHA `d65ab57a6406c5c912744a63e3a3d5f0a814b20893df7d0e27c0852db1462482`; `common.j` SHA `9cb04da1c75dd30025d96fec12b4302c2f6a1f1a8c864b66d6cf52c65ecde924`; `Blizzard.j` SHA `d290865bd673f8394f4e6fb7b4d6720412fed3a447877523cec9e54e65b8e62c`. Repo SHA-256 values:
 
 * `model.py` `1463586fefc1b7e1ac84365a705bdeae6b547a65ff48ecfeccc2955f1f3f5c76`
-* `test_model.py` `b51550c57dd2340d00415bad6af932f43648d16cb1015c0041a9f0e619e21152`
+* `test_model.py` `eabb32739606b7a2d73a711e8a18a319fd0225d436255a4201c742704649dc58`
 * `test_probe_static.py` `d8add28e13206a29e78014560d92757b661f8b80d1effa1ec155419b4b2a30c6`
 * `offline_probe.j` `16e2df038b277d6670500e3fc68c5a56e1022fa3f3ba2437bff070f833fb548b`
 * `offline_driver.j` `ad3e9133275ae97be6c3d71df3cc1f693ee7778a135f28bfee835388dfe287e3`
 
 Next independently review the object source and protocol; expand only safe offline edge tests, with any JASS/game adapter and in-game validation gated by separate review. Neither a Python PASS nor pjass success authorizes HP windows or the field.
+
+## Additional edge cases
+
+Eight further synthetic checks cover immutable copies of ref mappings/HP snapshots, unknown damage source, late event after terminal failure, nonfinite clock, repeated callback, incomplete second window and cleanup after failed preflight. `damage_event` ignores later events after a terminal failure: observed counts then are intentionally incomplete, not evidence that later events did not occur. The tests verify these explicit limitations; they do not execute JASS or game code.
