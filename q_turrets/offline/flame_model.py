@@ -1,10 +1,15 @@
-"""Deterministic OFFLINE model of the agent-2 flame turret pulse.
+"""Deterministic OFFLINE model of the agent-2 flame turret pulse (rev2).
 
-It mirrors the geometry and event accounting of TV_TurretFlamePulse in
-drafts/turret_draft.j. It does NOT model the Warcraft III engine: no collision
-size, no armor application, no timers/threads, no op-limit, no handle reuse,
-no damage-event side effects (shields, procs, killing blows). Results are
-offline observations, not in-game measurements.
+Mirrors TV_TurretFlamePulse in drafts/turret_draft.j. It does NOT model the
+Warcraft III engine: no collision size, no armor application, no timers/threads,
+no op-limit, no handle reuse, no damage-event side effects (shields, procs,
+killing blows), no callback-driven unit removal. Results are offline
+observations, not in-game measurements.
+
+PRELIMINARY constants (need owner approval, see SEMANTICS.md):
+    PRIMARY_MAX_RANGE = 700.0   must match the turret's real attack range
+    ATTACK_FRESHNESS  = 1.00    an attack must have happened within 1 s
+    MAX_TARGETS       = 64      snapshot budget per pulse
 """
 from dataclasses import dataclass
 import math
@@ -14,7 +19,10 @@ RANGE2 = RANGE * RANGE
 CONE_COS2 = 0.75            # dot^2 >= 0.75 * dist2 * len2  ->  +/-30 degrees
 MIN_HP = 0.405
 CENTER2 = 0.01
-CORRELATION = 2.0           # seconds an attack target stays the aim direction
+CORRELATION = 2.0           # legacy correlation window still stored in JASS
+PRIMARY_MAX_RANGE = 700.0   # PRELIMINARY
+ATTACK_FRESHNESS = 1.0      # PRELIMINARY
+MAX_TARGETS = 64            # PRELIMINARY snapshot budget
 
 
 @dataclass
@@ -69,7 +77,11 @@ class FlameTurret:
         self.agility = agility
         self.facing = facing_deg
         self.alive = True
-        self.hero_alive = True
+        # CONTRACT (aligned with JASS rev2): a DEAD owner hero does NOT stop the
+        # pulse; only a removed/null owner handle does. Death/removal must still
+        # be verified in-game.
+        self.owner_removed = False
+        self.hero_dead = False
         self.pulse_count = 0
 
     @property
@@ -77,39 +89,55 @@ class FlameTurret:
         return flame_raw(self.rank, self.agility)
 
     def _valid_primary(self, primary, time, last_attack_time):
-        return (
-            primary is not None
-            and not primary.dead
-            and primary.hp > MIN_HP
-            and primary.type_id != ""
-            and (time - last_attack_time) <= CORRELATION
-        )
+        if primary is None or self.owner_removed or not self.alive:
+            return False
+        if primary.dead or primary.hp <= MIN_HP or primary.type_id == "":
+            return False
+        if primary.owner == self.owner:            # must still be hostile
+            return False
+        if (time - last_attack_time) > CORRELATION:
+            return False
+        if (time - last_attack_time) > ATTACK_FRESHNESS:   # rev2 freshness
+            return False
+        dx, dy = primary.x - self.pos[0], primary.y - self.pos[1]
+        if dx * dx + dy * dy > PRIMARY_MAX_RANGE ** 2:
+            return False
+        return True
 
-    def pulse(self, units, primary, time, last_attack_time):
-        """Exactly one event per valid target. Primary is hit even beyond RANGE."""
-        self.pulse_count += 1
-        if not self.alive or not self.hero_alive:
-            return []
+    def _snapshot(self, units, primary, time, last_attack_time):
+        """Return (aim, list_of_valid_units). NO damage is dealt here."""
         if not self._valid_primary(primary, time, last_attack_time):
-            return []
+            return None, []
         dx, dy, len2 = aim_vector(self.pos, primary, self.facing)
-        events = [DamageEvent("turret", primary.uid, self.raw, time, "pulse")]
+        targets = [primary]
         seen = {primary.uid}
         for u in units:
-            if u.uid in seen:                 # a group holds each unit once
+            if len(targets) >= MAX_TARGETS:
+                break
+            if u.uid in seen:                     # a group holds each unit once
                 continue
             seen.add(u.uid)
             if u.owner == self.owner or u.dead or u.hp <= MIN_HP:
                 continue
             if cone_contains(self.pos[0], self.pos[1], dx, dy, len2, u):
-                events.append(DamageEvent("turret", u.uid, self.raw, time, "pulse"))
-        return events
+                targets.append(u)
+        return (dx, dy, len2), targets
+
+    def pulse(self, units, primary, time, last_attack_time):
+        """Exactly one event per valid target. Primary is hit even beyond RANGE."""
+        self.pulse_count += 1
+        aim, targets = self._snapshot(units, primary, time, last_attack_time)
+        if not targets:
+            return []
+        # Damage phase: iterate the snapshot, not a live group.
+        return [DamageEvent("turret", u.uid, self.raw, time, "pulse")
+                for u in targets]
 
     def legacy_pulse(self, units, primary, time):
-        """The pre-patch behaviour, kept only to demonstrate the reported bug:
+        """Pre-patch behaviour, kept only to demonstrate the reported bug:
         native attack (base 1) + scripted (raw - 1) on the primary = 2 events.
         """
-        if not self._valid_primary(primary, time, time):
+        if primary is None or primary.dead or primary.hp <= MIN_HP:
             return []
         dx, dy, len2 = aim_vector(self.pos, primary, self.facing)
         events = [

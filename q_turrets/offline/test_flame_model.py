@@ -1,18 +1,19 @@
-"""Offline unit tests for the flame turret model. These are model tests, NOT
-in-game tests. Run: python3 -m unittest discover -s . -p 'test_*.py' -v
+"""Offline unit tests for the flame turret model (rev2). These are MODEL tests,
+NOT in-game tests. Run: python3 -m unittest discover -s . -p 'test_*.py' -v
 """
 import math
 import unittest
 
-from flame_model import FlameTurret, Unit, after_armor, cone_contains, flame_raw
+from flame_model import (ATTACK_FRESHNESS, MAX_TARGETS, PRIMARY_MAX_RANGE,
+                         FlameTurret, Unit, after_armor, cone_contains, flame_raw)
 
 TURRET = (0.0, 0.0)
 ENEMY = 10
 ALLY = 1
 
 
-def primary_at(x, y, uid="primary"):
-    return Unit(uid, x, y, ENEMY)
+def primary_at(x, y, uid="primary", owner=ENEMY):
+    return Unit(uid, x, y, owner)
 
 
 class TestFormulas(unittest.TestCase):
@@ -59,6 +60,72 @@ class TestPrimaryDoubleDamage(unittest.TestCase):
         ev = self.t.pulse([p, inside, inside], p, 1.0, 1.0)
         self.assertEqual(len(ev), 2)
         self.assertEqual(len({e.target for e in ev}), 2)
+
+
+class TestPrimaryValidityContract(unittest.TestCase):
+    """Review item 1: no hit on a stale / ex-ally / distant / dead target."""
+
+    def setUp(self):
+        self.t = FlameTurret(*TURRET, owner=ALLY, rank=1, agility=0)
+
+    def test_stale_attack_older_than_freshness_is_skipped(self):
+        p = primary_at(500.0, 0.0)
+        ev = self.t.pulse([p], p, 1.0 + ATTACK_FRESHNESS + 0.01, 1.0)
+        self.assertEqual(ev, [])
+
+    def test_attack_within_freshness_is_allowed(self):
+        p = primary_at(500.0, 0.0)
+        ev = self.t.pulse([p], p, 1.0 + ATTACK_FRESHNESS - 0.01, 1.0)
+        self.assertEqual(len(ev), 1)
+
+    def test_former_target_now_ally_is_skipped(self):
+        p = primary_at(500.0, 0.0, owner=ALLY)
+        self.assertEqual(self.t.pulse([p], p, 1.0, 1.0), [])
+
+    def test_primary_beyond_preliminary_max_range_is_skipped(self):
+        p = primary_at(PRIMARY_MAX_RANGE + 1.0, 0.0)
+        self.assertEqual(self.t.pulse([p], p, 1.0, 1.0), [])
+
+    def test_dead_or_removed_primary_is_skipped(self):
+        dead = primary_at(500.0, 0.0)
+        dead.dead = True
+        self.assertEqual(self.t.pulse([dead], dead, 1.0, 1.0), [])
+        removed = primary_at(500.0, 0.0)
+        removed.type_id = ""
+        self.assertEqual(self.t.pulse([removed], removed, 1.0, 1.0), [])
+
+    def test_no_recent_attack_target_means_no_damage(self):
+        p = primary_at(500.0, 0.0)
+        self.assertEqual(self.t.pulse([p], p, 5.0, 1.0), [])
+        self.assertEqual(self.t.pulse([p], None, 1.0, 1.0), [])
+
+    def test_secondary_ally_is_still_filtered(self):
+        p = primary_at(500.0, 0.0)
+        ally = Unit("ally", 300.0, 0.0, ALLY)
+        ev = self.t.pulse([p, ally], p, 1.0, 1.0)
+        self.assertEqual({e.target for e in ev}, {p.uid})
+
+
+class TestOwnerContract(unittest.TestCase):
+    """Review item 2: model and JASS use ONE contract for owner death/removal."""
+
+    def test_dead_owner_hero_does_not_suppress_pulse(self):
+        t = FlameTurret(*TURRET, owner=ALLY, rank=1, agility=0)
+        t.hero_dead = True                     # death alone does not stop it
+        p = primary_at(500.0, 0.0)
+        self.assertEqual(len(t.pulse([p], p, 1.0, 1.0)), 1)
+
+    def test_removed_owner_handle_suppresses_pulse(self):
+        t = FlameTurret(*TURRET, owner=ALLY, rank=1, agility=0)
+        t.owner_removed = True
+        p = primary_at(500.0, 0.0)
+        self.assertEqual(t.pulse([p], p, 1.0, 1.0), [])
+
+    def test_dead_turret_produces_no_events(self):
+        t = FlameTurret(*TURRET, owner=ALLY, rank=1, agility=0)
+        t.alive = False
+        p = primary_at(500.0, 0.0)
+        self.assertEqual(t.pulse([p], p, 1.0, 1.0), [])
 
 
 class TestConeGeometry(unittest.TestCase):
@@ -112,8 +179,6 @@ class TestConeGeometry(unittest.TestCase):
         self.assertNotIn(side.uid, hit)
 
     def test_zero_length_aim_falls_back_to_facing(self):
-        # A primary exactly on the turret gives len2 < 0.01, so the patch uses
-        # GetUnitFacing. Face north (90 degrees) and check that direction.
         t = FlameTurret(*TURRET, owner=ALLY, rank=1, agility=0, facing_deg=90.0)
         p = primary_at(0.0, 0.0)
         north = Unit("north", 0.0, 300.0, ENEMY)
@@ -128,6 +193,34 @@ class TestConeGeometry(unittest.TestCase):
         self.assertFalse(cone_contains(0, 0, 1, 0, 1, Unit("b", -400, 0, ENEMY)))
 
 
+class TestSnapshotAndBudget(unittest.TestCase):
+    """Review item 4: no damage during group iteration, explicit budget."""
+
+    def test_budget_caps_targets_per_pulse(self):
+        t = FlameTurret(*TURRET, owner=ALLY, rank=1, agility=0)
+        p = primary_at(500.0, 0.0)
+        crowd = [Unit("u%d" % i, 200.0 + i * 0.1, 0.0, ENEMY) for i in range(120)]
+        ev = t.pulse([p] + crowd, p, 1.0, 1.0)
+        self.assertEqual(len(ev), MAX_TARGETS)
+        self.assertEqual(len({e.target for e in ev}), MAX_TARGETS)
+
+    def test_snapshot_phase_deals_no_damage(self):
+        t = FlameTurret(*TURRET, owner=ALLY, rank=1, agility=0)
+        p = primary_at(500.0, 0.0)
+        s = Unit("s", 300.0, 0.0, ENEMY)
+        aim, targets = t._snapshot([p, s], p, 1.0, 1.0)
+        self.assertIsNotNone(aim)
+        self.assertEqual([u.uid for u in targets], [p.uid, s.uid])
+        self.assertEqual(t.pulse_count, 0)      # snapshot alone is side-effect free
+
+    def test_damage_phase_uses_snapshot_order(self):
+        t = FlameTurret(*TURRET, owner=ALLY, rank=1, agility=0)
+        p = primary_at(500.0, 0.0)
+        s = Unit("s", 300.0, 0.0, ENEMY)
+        ev = t.pulse([s, p], p, 1.0, 1.0)
+        self.assertEqual([e.target for e in ev], [p.uid, s.uid])
+
+
 class TestInstancesAndLifecycle(unittest.TestCase):
     def test_three_pulses_one_event_per_target_each(self):
         t = FlameTurret(*TURRET, owner=ALLY, rank=1, agility=0)
@@ -138,21 +231,6 @@ class TestInstancesAndLifecycle(unittest.TestCase):
             self.assertEqual(len(ev), 2, "pulse %d" % n)
             self.assertEqual({e.target for e in ev}, {p.uid, s.uid})
         self.assertEqual(t.pulse_count, 3)
-
-    def test_no_recent_attack_target_means_no_damage(self):
-        t = FlameTurret(*TURRET, owner=ALLY, rank=1, agility=0)
-        p = primary_at(500.0, 0.0)
-        self.assertEqual(t.pulse([p], p, 5.0, 1.0), [])   # 4 s stale
-        self.assertEqual(t.pulse([p], None, 1.0, 1.0), [])
-
-    def test_dead_turret_or_owner_produces_no_events(self):
-        p = primary_at(500.0, 0.0)
-        t = FlameTurret(*TURRET, owner=ALLY, rank=1, agility=0)
-        t.alive = False
-        self.assertEqual(t.pulse([p], p, 1.0, 1.0), [])
-        t2 = FlameTurret(*TURRET, owner=ALLY, rank=1, agility=0)
-        t2.hero_alive = False
-        self.assertEqual(t2.pulse([p], p, 1.0, 1.0), [])
 
     def test_secondary_damage_uses_same_raw_as_primary(self):
         t = FlameTurret(*TURRET, owner=ALLY, rank=20, agility=75)
