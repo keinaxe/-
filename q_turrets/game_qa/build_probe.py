@@ -9,6 +9,7 @@ import argparse, hashlib, json, os, pathlib, struct, subprocess, sys
 SOURCE_SHA = 'f6fb1b594f1642b8318b199f92b9f367470ea279d3f94ca38542ffd7610dc0ad'
 CASES = {
  'control': (0, 10, 1, 1, 5),
+ 'autoC': (10, 0, 1, 1, 5), 'autoA': (11, 0, 0, 0, 5),
  'A': (1, 0, 0, 0, 5), 'B': (2, 0, 0, 0, 5),
  'C': (3, 0, 1, 1, 5), 'D': (4, 0, 1, 1, 5),
  'N1': (5, 0, 1, 1, 5), 'N2a': (6, 0, 1, 1, 5),

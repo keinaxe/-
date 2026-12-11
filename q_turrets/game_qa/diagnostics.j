@@ -22,11 +22,13 @@ function Q2_Damaged takes nothing returns nothing
             set Q2_Mutated=true
             call Q2_Log("MUTATE remove V label="+I2S(Q2_Label(Q2_Victim))+" handle="+I2S(GetHandleId(Q2_Victim)))
             call RemoveUnit(Q2_Victim)
+            call Q2_Log("POST_REMOVE_V handle="+I2S(GetHandleId(Q2_Victim))+" type="+I2S(GetUnitTypeId(Q2_Victim))+" life="+R2S(GetWidgetLife(Q2_Victim))+" dead="+TV_QABool(IsUnitType(Q2_Victim,UNIT_TYPE_DEAD)))
         elseif Q2_Mode==6 then
             set Q2_Mutated=true
             call Q2_Log("MUTATE raw RemoveUnit turret="+I2S(Q2_TurretKey))
             call RemoveUnit(Q2_Turret)
             call Q2_Log("MUTATE raw returned")
+            call Q2_Log("POST_REMOVE_T handle="+I2S(GetHandleId(Q2_Turret))+" type="+I2S(GetUnitTypeId(Q2_Turret))+" life="+R2S(GetWidgetLife(Q2_Turret))+" dead="+TV_QABool(IsUnitType(Q2_Turret,UNIT_TYPE_DEAD)))
         elseif Q2_Mode==7 then
             set Q2_Mutated=true
             call Q2_Log("MUTATE retire turret="+I2S(Q2_TurretKey))
@@ -60,7 +62,7 @@ function Q2_Finish takes nothing returns nothing
         endif
         set i=i+1
     endloop
-    call Q2_Log("BEFORE_CLEAN events="+I2S(Q2_Events)+" positive="+I2S(Q2_Positive)+" zero="+I2S(Q2_Zero)+" attacks="+I2S(Q2_Attacks)+" calls="+I2S(Q2_CallIndex)+" leftover="+I2S(leftovers)+" pulseRef="+TV_QABool(HaveSavedHandle(udg_BY_Timers,Q2_TurretKey,78124))+" lifeRef="+TV_QABool(HaveSavedHandle(udg_BY_Timers,Q2_TurretKey,78110))+" heroSlot="+TV_QABool(LoadUnitHandle(udg_BY_Timers,GetHandleId(Q2_Hero),78101)==Q2_Turret))
+    call Q2_Log("BEFORE_CLEAN events="+I2S(Q2_Events)+" positive="+I2S(Q2_Positive)+" zero="+I2S(Q2_Zero)+" attacks="+I2S(Q2_Attacks)+" calls="+I2S(Q2_CallIndex)+" leftover="+I2S(leftovers)+" pulseRef="+TV_QABool(HaveSavedHandle(udg_BY_Timers,Q2_TurretKey,78124))+" lifeRef="+TV_QABool(HaveSavedHandle(udg_BY_Timers,Q2_TurretKey,78110))+" heroSlot="+TV_QABool(LoadUnitHandle(udg_BY_Timers,GetHandleId(Q2_Hero),78101)==Q2_Turret)+" heroSlotSaved="+TV_QABool(HaveSavedHandle(udg_BY_Timers,GetHandleId(Q2_Hero),78101)))
     set i=1
     loop
         exitwhen i>Q2_Count
@@ -181,8 +183,12 @@ function Q2_Boot takes nothing returns nothing
         set i=i+1
     endloop
     call Q2_Log("TURRET handle="+I2S(Q2_TurretKey)+" type="+I2S(GetUnitTypeId(Q2_Turret))+" x="+R2S(GetUnitX(Q2_Turret))+" y="+R2S(GetUnitY(Q2_Turret)))
-    set accepted=IssueTargetOrder(Q2_Turret,"attack",Q2_Units[1])
-    call Q2_Log("ISSUE accepted="+TV_QABool(accepted))
+    if Q2_Mode==10 or Q2_Mode==11 then
+        call Q2_Log("ISSUE not_sent automatic_acquisition")
+    else
+        set accepted=IssueTargetOrder(Q2_Turret,"attack",Q2_Units[1])
+        call Q2_Log("ISSUE accepted="+TV_QABool(accepted))
+    endif
     call PanCameraToTimedForPlayer(Player(0),1000.00,2400.00,0.00)
     call SelectUnitForPlayerSingle(Q2_Turret,Player(0))
     set stop=CreateTimer()
