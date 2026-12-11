@@ -1,0 +1,35 @@
+"""Textual regression checks only: not Warcraft engine or resource tests."""
+import pathlib
+import re
+import unittest
+S = pathlib.Path(__file__).with_name('w5_control_qa.j').read_text()
+def section(name):
+    m = re.search(r'^function '+name+r' takes .*?^endfunction', S, re.M | re.S)
+    if not m: raise AssertionError(name)
+    return m.group(0)
+class StaticChecks(unittest.TestCase):
+    def test_order(self):
+        s = section('W5K_Start')
+        tokens = ['set W5K_damage=CreateTrigger()', 'set W5K_clock=CreateTimer()',
+                  'call TriggerAddAction(', 'call TimerStart(W5K_clock',
+                  'set W5K_enemy=CreateUnit(', 'set enemyEvent=TriggerRegisterUnitEvent(',
+                  'set W5K_ally=CreateUnit(', 'set allyEvent=TriggerRegisterUnitEvent(',
+                  'set W5K_enemyInitial=GetWidgetLife(', 'set W5K_preInitial=W5K_events',
+                  'call TimerStart(W5K_end']
+        loc = [s.index(t) for t in tokens]
+        self.assertEqual(loc, sorted(loc))
+    def test_only_own_units_removed(self):
+        self.assertEqual(sorted(re.findall(r'call RemoveUnit\(([^)]+)\)', S)), ['W5K_ally','W5K_enemy'])
+    def test_guarded_destroy(self):
+        s=section('W5K_Dispose')
+        for k,typ in [('W5K_damage','Trigger'),('W5K_clock','Timer'),('W5K_end','Timer')]:
+            self.assertIn('if '+k+'!=null then\n        call Destroy'+typ+'('+k+')',s)
+    def test_early_and_idempotence_wired(self):
+        s=section('W5K_Chat')
+        self.assertIn('W5K_preInitial',s)
+        self.assertLess(s.index('if W5K_cleaned then'), s.index('call W5K_Dispose()'))
+        self.assertLess(s.index('set W5K_cleaned=true'), s.index('call W5K_Dispose()'))
+    def test_no_damage_or_field_calls(self):
+        self.assertNotIn('UnitDamageTarget(', S)
+        self.assertNotIn('TV_VoidTick(', S)
+if __name__ == '__main__': unittest.main()
