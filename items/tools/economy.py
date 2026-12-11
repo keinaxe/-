@@ -80,7 +80,7 @@ def main(argv):
             print()
         return 0
 
-    if not any(a in argv for a in ('--players', '--afford', '--check-wave1', '--expected')):
+    if not any(a in argv for a in ('--players', '--players8', '--afford', '--check-wave1', '--expected')):
         rows = creatures(j)
         ranks = {}
         for code, d in rows.items():
@@ -88,6 +88,28 @@ def main(argv):
         print('типов юнитов в CDTypeInfo: %d' % len(rows))
         for (rank, trait), codes in sorted(ranks.items()):
             print('  ранг %d, trait %d: %2d типов' % (rank, trait, len(codes)))
+
+    if '--players8' in argv:
+        print('8 игроков: чувствительность к доле убийств')
+        print('%6s %10s %11s %10s' % ('доля', 'доход', 'на игрока', 'R002 с волны'))
+        import texts as TX
+        need = TX.craft_cost('R002')
+        for share in (1.0, 0.8, 0.6, 0.4):
+            rows_, tot = expected_total(50, 8, share)
+            c = 0
+            w = None
+            for r in rows_:
+                c += r['total']
+                if c >= need:
+                    w = r['wave']
+                    break
+            print('%5d%% %10.0f %11.0f %10s' % (share * 100, tot, tot / 8, w))
+        print()
+        print('распределение при 8 игроках:')
+        for label, share in (('все убийства одному', 1.0), ('делятся поровну', 1.0 / 8)):
+            rows_, tot = expected_total(50, 8, share)
+            print('  %-22s доход %8.0f, на игрока %8.0f' % (label, tot, tot / 8))
+        return 0
 
     if '--players' in argv:
         print('%8s %12s %10s %12s' % ('игроков', 'мобов', 'доход', 'на игрока'))
