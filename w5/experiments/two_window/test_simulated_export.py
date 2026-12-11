@@ -19,6 +19,16 @@ class SimulatedBridge(unittest.TestCase):
     def test_refuses_mutated_counter(self):
         c=done();c.total_events=1
         with self.assertRaises(InvalidSnapshot):export_simulated_pass(c)
+    def test_refuses_record_counter_disagreement(self):
+        c=done();c.records.append(('WINDOW1','enemy','hero'))
+        with self.assertRaises(InvalidSnapshot):export_simulated_pass(c)
+    def test_refuses_inconsistent_changed_flag(self):
+        c=done();c.windows[0].changed['ally']=True
+        with self.assertRaises(InvalidSnapshot):export_simulated_pass(c)
+    def test_nondefault_window_duration_cannot_be_misreported(self):
+        c=Controller(duration=5.0);c.start(True,R,0);c.begin_window(s(),1);c.end_window(s(),6);c.begin_window(s(),6);c.end_window(s(),11)
+        self.assertEqual(c.phase,Phase.PASS)
+        with self.assertRaises(InvalidSnapshot):export_simulated_pass(c)
     def test_refuses_mutated_hp(self):
         c=done();c.windows[1].after['ally']=99.9
         with self.assertRaises(InvalidSnapshot):export_simulated_pass(c)

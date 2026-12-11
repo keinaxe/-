@@ -11,10 +11,13 @@ def export_simulated_pass(c: Controller) -> dict:
     if set(c.refs)!=set(ROLES) or not all(valid_ref(c.refs[r]) for r in ROLES):
         raise InvalidSnapshot('invalid model refs')
     if dict(c.registered) != c.refs: raise InvalidSnapshot('registration refs changed')
+    if c.records: raise InvalidSnapshot('PASS snapshot has event records')
     refs={r:{'id':c.refs[r].identity,'generation':c.refs[r].generation} for r in ROLES}
     windows=[]
     for w in c.windows:
         if set(w.before)!=set(ROLES) or set(w.after)!=set(ROLES): raise InvalidSnapshot('missing samples')
+        if set(w.changed)!=set(ROLES) or any(w.changed[r] is not False for r in ROLES):
+            raise InvalidSnapshot('changed flags contradict PASS')
         if set(w.before_samples)!=set(ROLES) or set(w.after_samples)!=set(ROLES):
             raise InvalidSnapshot('missing raw synthetic samples')
         if any(w.before_samples[r].hp != w.before[r] or w.after_samples[r].hp != w.after[r] for r in ROLES):
