@@ -58,7 +58,7 @@ class Controller:
             self.phase, self.reason = phase, reason
 
     def _time(self, at: float) -> bool:
-        if not math.isfinite(at) or (self.last_time is not None and at < self.last_time):
+        if not isinstance(at, (float, int)) or isinstance(at, bool) or not math.isfinite(at) or (self.last_time is not None and at < self.last_time):
             self._terminal(Phase.INCOMPLETE, 'CLOCK_INVALID'); return False
         self.last_time = at
         return True
@@ -66,10 +66,10 @@ class Controller:
     def start(self, preflight: bool, refs: Mapping[str, Ref], at: float) -> bool:
         if self.phase != Phase.IDLE: return False
         if not self._time(at): return False
-        if not preflight:
+        if preflight is not True:
             self._terminal(Phase.INCOMPLETE, 'PREFLIGHT'); return False
         if (set(refs) != set(ROLES)
-            or not all(isinstance(r, Ref) and isinstance(r.identity, str) and r.identity and isinstance(r.generation, int) and r.generation >= 0 for r in refs.values())
+            or not all(isinstance(r, Ref) and isinstance(r.identity, str) and r.identity and isinstance(r.generation, int) and not isinstance(r.generation, bool) and r.generation >= 0 for r in refs.values())
             or len({r.identity for r in refs.values()}) != 3):
             self._terminal(Phase.INCOMPLETE, 'REFS_INVALID'); return False
         self.refs = dict(refs)
@@ -83,9 +83,9 @@ class Controller:
         result = {}
         for role in ROLES:
             item = samples[role]
-            if not isinstance(item, Sample) or not item.valid or item.ref != self.refs[role]:
+            if not isinstance(item, Sample) or item.valid is not True or item.ref != self.refs[role]:
                 self._terminal(Phase.INCOMPLETE, 'REF_MISSING_OR_REPLACED'); return None
-            if not math.isfinite(item.hp) or item.hp <= 0.405:
+            if not isinstance(item.hp, (float, int)) or isinstance(item.hp, bool) or not math.isfinite(item.hp) or item.hp <= 0.405:
                 self._terminal(Phase.INCOMPLETE, 'HP_INVALID'); return None
             result[role] = item.hp
         return result
@@ -108,8 +108,13 @@ class Controller:
 
     def damage_batch(self, events: list[tuple[Ref, Ref | None]], at: float) -> None:
         """A delivered batch may already overflow before fail-stop takes effect."""
-        if self.phase not in (Phase.SETUP, Phase.WINDOW1, Phase.GAP, Phase.WINDOW2) or not events: return
+        if self.phase not in (Phase.SETUP, Phase.WINDOW1, Phase.GAP, Phase.WINDOW2): return
         if not self._time(at): return
+        if (not isinstance(events, list) or any(not isinstance(event, tuple) or len(event) != 2
+                or not isinstance(event[0], Ref) or (event[1] is not None and not isinstance(event[1], Ref))
+                for event in events)):
+            self._terminal(Phase.INCOMPLETE, 'EVENT_INVALID'); return
+        if not events: return
         stage = self.phase
         unknown = False
         for target, source in events:
