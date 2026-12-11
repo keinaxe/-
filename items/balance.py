@@ -21,11 +21,21 @@
   Arel реген   : A03T=1, A02P=4
   AIrm регманы : A02B=1, A02J=2
 """
-import json, re
+import json, os, re, sys
 
-ITEMS = json.load(open('/home/user/work/items.json'))
-STRINGS = json.load(open('/home/user/work/strings.json'))
-ABS = json.load(open('/home/user/work/abilities.json'))
+# --- пути: можно переопределить переменными окружения ----------------------
+DATA = os.environ.get('ITEMS_DATA_DIR', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data'))
+BASE_MAP = os.environ.get('ITEMS_BASE_MAP')      # путь к исходной карте
+OUT_MAP = os.environ.get('ITEMS_OUT_MAP')        # путь к результату сборки
+
+
+def _load(name):
+    return json.load(open(os.path.join(DATA, name), encoding='utf-8'))
+
+
+ITEMS = _load('items.json')
+STRINGS = _load('strings.json')
+ABS = _load('abilities.json')
 
 # --- характеристики способностей (проверено по w3a) -------------------------
 AB_VALUE = {
@@ -43,6 +53,26 @@ AB_VALUE = {
     'A03Y': ('MR', 5), 'A02M': ('MR', 25),
     'A03T': ('реген', 1), 'A02P': ('реген', 4),
     'A02B': ('регманы', 1), 'A02J': ('регманы', 2),
+}
+
+# Значения, для которых в исходной карте не было способности —
+# сборка создаёт новые AZxx. Ключ: (стат, значение в целых процентах).
+NEW_VALUES = {
+    ('урон', 12), ('урон', 14), ('урон', 18), ('урон', 22), ('урон', 24), ('урон', 26),
+    ('урон', 30), ('урон', 34), ('урон', 42),
+    ('броня', 4), ('броня', 12), ('броня', 15), ('броня', 16), ('броня', 18),
+    ('броня', 21), ('броня', 30), ('броня', 48),
+    ('HP', 150), ('HP', 200), ('HP', 250), ('HP', 300), ('HP', 400), ('HP', 450),
+    ('HP', 650), ('HP', 750), ('HP', 1050), ('HP', 1150),
+    ('сила', 6), ('сила', 8), ('сила', 10),
+    ('ловк', 12), ('ловк', 15), ('ловк', 16), ('ловк', 23), ('ловк', 32),
+    ('инт', 6), ('инт', 8), ('инт', 12), ('инт', 14), ('инт', 20), ('инт', 22),
+    ('инт', 24), ('инт', 26), ('инт', 32), ('инт', 38),
+    ('AS', 15), ('AS', 40),
+    ('MR', 10), ('MR', 15), ('MR', 30), ('MR', 35), ('MR', 50),
+    ('реген', 2), ('реген', 3), ('реген', 5), ('реген', 8),
+    ('регманы', 4),
+    ('скор', 40), ('скор', 50), ('скор', 120),
 }
 # какие способности дают какой стат (для подбора нужного значения)
 BY_STAT = {}
@@ -72,8 +102,16 @@ def price_of(item_id):
     return ITEMS.get(item_id, {}).get('mods', {}).get('igol', 0)
 
 
-def stats_of_item(item_id):
-    """Сумма статов, которые даёт предмет через свои способности."""
+_RECIPE_OF = {}   # заполняется в конце модуля, после объявления RECIPES
+
+
+SPEC_OVERRIDE = {}   # заполняется применителем: предметы без iabi
+
+
+def _abilities_stats(item_id):
+    """Статы прямо из способностей предмета (без обхода рецептов)."""
+    if item_id in SPEC_OVERRIDE:
+        return dict(SPEC_OVERRIDE[item_id])
     out = {}
     for ab in (ITEMS.get(item_id, {}).get('mods', {}).get('iabi') or '').split(','):
         ab = ab.strip()
@@ -81,6 +119,40 @@ def stats_of_item(item_id):
             st, val = AB_VALUE[ab]
             out[st] = out.get(st, 0) + val
     return out
+
+
+def _add(dst, src, k=1):
+    for st, v in src.items():
+        dst[st] = dst.get(st, 0) + v * k
+
+
+def stats_of_item(item_id, _seen=None):
+    """СУММА статов предмета с учётом ПЕРЕСБОРКИ.
+
+    Если предмет — результат другого рецепта, его статы считаются
+    рекурсивно по обновлённому графу: компоненты + бонус сборки.
+    Защита от циклов — через _seen.
+    """
+    _seen = set() if _seen is None else _seen
+    if item_id in _seen:
+        raise ValueError('цикл в рецептах: %s' % item_id)
+    rid = _RECIPE_OF.get(item_id)
+    if rid is None:
+        return _abilities_stats(item_id)
+    _seen = _seen | {item_id}
+    res, comps, bonus, _eff = RECIPES[rid]
+    out = {}
+    _add(out, {})                      # нормализуем тип
+    for c in comps:
+        _add(out, stats_of_item(c, _seen))
+    _add(out, bonus)
+    return out
+
+
+def direct_stats_of_item(item_id):
+    """Только статы от способностей, без рекурсии (для предметов-компонентов
+    из лавки). Нужна, чтобы сверять с фактическим iabi."""
+    return _abilities_stats(item_id)
 
 
 # --- ФИНАЛЬНЫЕ РЕЦЕПТЫ ----------------------------------------------------
@@ -144,25 +216,61 @@ RECIPES = {
 
 
 def result_stats(rid):
-    """Итоговые статы результата: сумма компонентов + бонус."""
-    res, comps, bonus, _ = RECIPES[rid]
-    total = {}
-    for c in comps:
-        for st, v in stats_of_item(c).items():
-            total[st] = total.get(st, 0) + v
-    for st, v in bonus.items():
-        total[st] = total.get(st, 0) + v
-    return total
+    """Итоговые статы результата: рекурсивно по графу + бонус."""
+    return stats_of_item(RECIPES[rid][0])
 
 
-def result_price(rid, recipe_cost):
-    res, comps, bonus, _ = RECIPES[rid]
-    return sum(price_of(c) for c in comps) + recipe_cost
+def price_of_item(item_id, _seen=None):
+    """ЦЕНА предмета с учётом пересборки: если это результат рецепта,
+    берём сумму цен его компонентов + цена свитка."""
+    _seen = set() if _seen is None else _seen
+    if item_id in _seen:
+        raise ValueError('цикл в ценах: %s' % item_id)
+    rid = _RECIPE_OF.get(item_id)
+    if rid is None:
+        return price_of(item_id)
+    _seen = _seen | {item_id}
+    res, comps, bonus, _eff = RECIPES[rid]
+    return sum(price_of_item(c, _seen) for c in comps) + recipe_cost_of(rid)
+
+
+def recipe_cost_of(rid):
+    """Цена свитка рецепта: коэффициент уровня × себестоимость компонентов."""
+    res, comps, bonus, _eff = RECIPES[rid]
+    base = sum(price_of_item(c) for c in comps)
+    k = {1: 0.25, 2: 0.15, 3: 0.10}[depth_level(rid)]
+    return int(round(base * k / 50.0)) * 50
+
+
+def depth_level(rid):
+    """1/2/3 — уровень рецепта: результат из базовых компонентов = 1."""
+    res = RECIPES[rid][0]
+    return tier_num(res) - 1
+
+
+def tier_num(item_id, _seen=None):
+    BASE = {'I00Z', 'I010', 'I011', 'I012', 'I02J', 'I02K', 'I02L', 'I02M',
+            'I02O', 'I02P', 'I02Q', 'I033', 'I034', 'I035', 'I036', 'I037',
+            'I038', 'I039', 'I03A', 'I03B', 'I03C', 'I03D', 'I03E'}
+    _seen = set() if _seen is None else _seen
+    if item_id in BASE:
+        return 1
+    rid = _RECIPE_OF.get(item_id)
+    if rid is None:
+        return 1
+    if item_id in _seen:
+        raise ValueError('цикл: %s' % item_id)
+    _seen = _seen | {item_id}
+    return 1 + max(tier_num(c, _seen) for c in RECIPES[rid][1])
+
+
+def result_price(rid, recipe_cost=None):
+    return price_of_item(RECIPES[rid][0])
 
 
 if __name__ == '__main__':
     print('=== ПРОЕКТ: рецепты по уровням ===')
-    old = json.load(open('/home/user/work/recipes.json'))
+    old = _load('recipes.json')
     for rid in sorted(RECIPES):
         res, comps, bonus, eff = RECIPES[rid]
         st = result_stats(rid)
@@ -180,3 +288,7 @@ if __name__ == '__main__':
         total = base_price + rc
         print(f"{rid} L{lvl} {name_of(res):26s} {name_of(RECIPES[rid][0]):26s} "
               f"сост={'+'.join(name_of(c) for c in comps):50s} стат={st} рец={rc} итого={total}")
+
+
+# --- инициализация индексов (после объявления RECIPES) ---------------------
+_RECIPE_OF = {v[0]: k for k, v in RECIPES.items()}

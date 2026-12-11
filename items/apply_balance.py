@@ -8,15 +8,16 @@
   4. w3u: пересборка usei у лавок (рецепт ставится в лавку результата).
   5. war3map.j: новые пары компонентов в ITM_Recipes.
 """
-import sys, json, struct, re
-sys.path.insert(0, '/home/user/work')
-sys.path.insert(0, '/home/user/tools')
+import sys, os, json, struct, re
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.dirname(HERE))   # mpq.py рядом или на уровень выше
 import balance as B
 import mpyq
 from mpq import MpqWriter, MpqReader
 
-SRC = '/home/user/Castle Defense v 1.7.w3x'
-OUT = '/home/user/work/v17_balanced.w3x'
+SRC = B.BASE_MAP or os.environ.get('ITEMS_BASE_MAP', '/home/user/Castle Defense v 1.7.w3x')
+OUT = B.OUT_MAP or os.environ.get('ITEMS_OUT_MAP', os.path.join(HERE, 'v17_balanced.w3x'))
 
 a = mpyq.MPQArchive(SRC, listfile=False)
 RAW = {}
@@ -136,13 +137,20 @@ def pick_ability(stat, value):
     return pool[-1][1]
 
 
-# Спецификация предметов: id -> {stat: значение}
+# Пустышки-компоненты ДОЛЖНЫ быть известны расчёту статов заранее:
+# они входят в рецепты R032/R033, и их статы участвуют в сумме результата.
+B.SPEC_OVERRIDE = {
+    'I03B': {'HP': 50, 'реген': 1},
+    'I03C': {'AS': 5, 'урон': 2},
+}
+
+# Спецификация предметов: id -> {stat: значение}, с рекурсией по графу
 SPEC = {}
 for rid, (res, comps, bonus, eff) in B.RECIPES.items():
     SPEC[res] = B.result_stats(rid)
-# пустышки-компоненты
-SPEC['I03B'] = {'HP': 50, 'реген': 1}
-SPEC['I03C'] = {'AS': 5, 'урон': 2}
+# сами пустышки тоже получают статы в спецификации
+for _k, _v in B.SPEC_OVERRIDE.items():
+    SPEC[_k] = dict(_v)
 
 # какие способности нужны: (stat, value) -> id
 needed = {}
@@ -195,12 +203,13 @@ def clone_ability(template_id, new_id, stat, value, display_name='Свойств
     t['new'] = new_id
     t['_levels'] = True
     fld = FIELD[stat]
+    # AS/MR хранятся в w3a как ДОЛИ (5% = 0.05), в проекте — целые проценты
+    stored = float(value) / 100.0 if stat in ('AS', 'MR') else value
     if fld in t['by']:
         m = t['by'][fld]
-        m['value'] = float(value) if m['kind'] in (1, 2) else value
+        m['value'] = float(stored) if m['kind'] in (1, 2) else stored
     else:
-        set_mod(t, fld, float(value) if stat in ('AS', 'MR') else value,
-                1 if stat in ('AS', 'MR') else 0)
+        set_mod(t, fld, stored, 1 if stat in ('AS', 'MR') else 0)
     # имя способности — одинаковое для всех
     set_mod(t, 'anam', 'TRIGSTR_PLACEHOLDER')
     return t
@@ -250,13 +259,18 @@ def lvl(i, seen=()):
     level[i] = 1 + max(lvl(c, seen + (i,)) for c in B.RECIPES[result_of[i]][1])
     return level[i]
 
+# Цены: считаем РЕКУРСИВНО от обновлённых компонентов.
+# base — себестоимость из фактических (рекурсивных) цен компонентов.
+# Округление свитка: до 50 вниз/вверх по арифметике (round half up).
 RECIPE_COST = {}
+PRICE_NEW = {}
 for rid, (res, comps, bonus, eff) in B.RECIPES.items():
-    L = lvl(res)
-    base = sum(B.price_of(c) for c in comps)
+    L = B.depth_level(rid)
+    base = sum(B.price_of_item(c) for c in comps)
     k = {1: 0.25, 2: 0.15, 3: 0.10}[L]
     rc = int(round(base * k / 50.0)) * 50
     RECIPE_COST[rid] = rc
+    PRICE_NEW[res] = base + rc
     set_mod(itm[rid], 'igol', rc)
     set_mod(itm[res], 'igol', base + rc)
 
@@ -327,8 +341,8 @@ un_recs = parse_table(W3U, levels=False)
 un = {r['new']: r for r in un_recs}
 
 # лавка рецепта = лавка, где сейчас лежит рецепт (сохраняем структуру)
-old_rec = json.load(open('/home/user/work/recipes.json'))
-old_shops = json.load(open('/home/user/work/shops.json'))
+old_rec = B._load('recipes.json')
+old_shops = B._load('shops.json')
 
 # новая раскладка: рецепт остаётся в той же лавке
 shopmap = {}
@@ -386,7 +400,7 @@ RAW['war3map.j'] = J.encode('utf-8', errors='surrogateescape')
 # ---------- сохранение промежуточного результата ----------
 json.dump({'NEW_AB': {'%s|%s' % k: v for k, v in NEW_AB.items()},
            'SPEC': SPEC, 'RECIPE_COST': RECIPE_COST,
-           'SHOPS': new_items}, open('/home/user/work/apply-meta.json', 'w'),
+           'SHOPS': new_items}, open(os.path.join(B.DATA, 'apply-meta.json'), 'w'),
           ensure_ascii=False, indent=1)
 
 w = MpqWriter()

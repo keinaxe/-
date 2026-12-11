@@ -6,10 +6,11 @@
   * строка результата рецепта содержит блок «Из чего собирается».
 """
 import json
+import os
 import re
 import sys
 
-sys.path.insert(0, '/home/user/work')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import balance as B  # noqa: E402
 
 COLOR = {'T1': '|cff1eff00', 'T2': '|cff0070dd', 'T3': '|cffa335ee'}
@@ -25,7 +26,7 @@ STAT_NAME = {
 PCT = {'AS', 'MR'}
 
 # где покупается предмет: из списков usei лавок
-META = json.load(open('/home/user/work/apply-meta.json'))
+META = B._load('apply-meta.json')
 SPEC = META['SPEC']
 SHOPS = META['SHOPS']
 WHERE = {}
@@ -34,7 +35,7 @@ for shop, lst in SHOPS.items():
         WHERE.setdefault(it, []).append(shop)
 
 # исходные описания результатов (1.7) — берём вкусовую часть
-_ORIG = json.load(open('/home/user/work/orig_ides.json'))
+_ORIG = B._load('orig_ides.json')
 
 
 BASE = set(SHOPS.get('n00B', [])) | set(SHOPS.get('n00N', []))
