@@ -6,6 +6,10 @@ def fixture(): return i(2)+i(0)+i(1)+b'ANcl'+b'TRQ1'+i(1)+b'Ncl6'+i(3)+i(1)+i(6)
 class TestAbilities(unittest.TestCase):
     def test_parse(self):
         a=parse(fixture())[0]; self.assertEqual((a['old'],a['new'],a['fields'][0]['level'],a['fields'][0]['value']),('ANcl','TRQ1',1,'thunderbolt'))
+    def test_explicit_selection_is_isolated(self):
+        self.assertEqual(parse(fixture(),targets={'TW05'}),[])
+        self.assertEqual(parse(fixture(),targets={'TRQ1'})[0]['new'],'TRQ1')
+        self.assertEqual(parse(fixture())[0]['new'],'TRQ1')
     def test_short(self):
         with self.assertRaises(ValueError): parse(fixture()[:-1])
     def test_version(self):

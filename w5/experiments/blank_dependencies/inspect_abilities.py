@@ -7,7 +7,8 @@ from inspect_units import Reader
 EXPECTED = '5b4ed4ae950ff40a96e9cdc86f9e8ea871a4aac3eb7f3bbb748d3a65a76d3cd2'
 TARGETS = {'TRQ1', 'TRW1', 'TLE1', 'BYAT', 'TRR1'}
 
-def parse(data):
+def parse(data, targets=None):
+    targets = frozenset(TARGETS if targets is None else targets)
     r = Reader(data)
     if r.integer() != 2: raise ValueError('unsupported version')
     result = []
@@ -25,8 +26,8 @@ def parse(data):
                 elif typ == 3: value = r.string()
                 else: raise ValueError('unknown type')
                 end = r.take(4).hex()
-                if new in TARGETS: fields.append(dict(field=field, type=typ, level=level, column=column, value=value, end=end))
-            if new in TARGETS: result.append(dict(table=table, old=old, new=new, count=n, fields=fields))
+                if new in targets: fields.append(dict(field=field, type=typ, level=level, column=column, value=value, end=end))
+            if new in targets: result.append(dict(table=table, old=old, new=new, count=n, fields=fields))
     if r.pos != len(data): raise ValueError('trailing bytes')
     return result
 
