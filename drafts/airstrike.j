@@ -1,5 +1,11 @@
 // WORK IN PROGRESS: test-only airstrike; not yet validated in-game.
 // Timer owns every visual so overlapping casts do not share state.
+//
+// ПОМОЩНИК 5, 2026-12-11: по решению пользователя урон R — ФИЗИЧЕСКИЙ.
+// В Warcraft III физический урон = DAMAGE_TYPE_NORMAL (обрезается бронёй,
+// действует по магиммунным). Было DAMAGE_TYPE_MAGIC — исправлено.
+// ВНИМАНИЕ: TL_Valid исключает магиммунных, поэтому для босса нужна отдельная
+// проверка (см. TV_AirValid). Контракт §6: «каждому врагу, включая босса».
 function TV_AirMarkerRemove takes integer k returns nothing
     local integer i=0
     local lightning line
@@ -45,6 +51,26 @@ function TV_AirMarker takes integer k, real x, real y returns nothing
     set pos=null
     set line=null
 endfunction
+
+// Физический урон должен проходить по магиммунным боссам и по целям,
+// которых TL_Valid отсекает только из-за иммунитета. Структуры по-прежнему
+// исключены (по контракту R бьёт «врагов», здания не уточнены — вопрос владельцу).
+function TV_AirValid takes unit c, unit u returns boolean
+    if c==null or u==null then
+        return false
+    endif
+    if GetWidgetLife(u)<=0.405 then
+        return false
+    endif
+    if not IsUnitEnemy(u,GetOwningPlayer(c)) then
+        return false
+    endif
+    if IsUnitType(u,UNIT_TYPE_STRUCTURE) then
+        return false
+    endif
+    return true
+endfunction
+
 function TV_AirTick takes nothing returns nothing
     local timer t=GetExpiredTimer()
     local integer k=GetHandleId(t)
@@ -93,9 +119,9 @@ function TV_AirTick takes nothing returns nothing
             set target=FirstOfGroup(g)
             exitwhen target==null
             call GroupRemoveUnit(g,target)
-            if TL_Valid(c,target) then
-                // Must explicitly QA whether a dead hero source still deals damage and receives kill credit.
-                call UnitDamageTarget(c,target,damage,false,false,ATTACK_TYPE_NORMAL,DAMAGE_TYPE_MAGIC,WEAPON_TYPE_WHOKNOWS)
+            if TV_AirValid(c,target) then
+                // ФИЗИЧЕСКИЙ урон: DAMAGE_TYPE_NORMAL.
+                call UnitDamageTarget(c,target,damage,false,false,ATTACK_TYPE_NORMAL,DAMAGE_TYPE_NORMAL,WEAPON_TYPE_WHOKNOWS)
             endif
         endloop
         call DestroyGroup(g)
