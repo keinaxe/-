@@ -82,6 +82,9 @@ function W5K_Damaged takes nothing returns nothing
     set dst=null
 endfunction
 function W5K_End takes nothing returns nothing
+    if W5K_cleaned then
+        return
+    endif
     if W5K_enemy!=null and W5K_ally!=null then
         set W5K_enemyLoss=R2I(W5K_enemyInitial-GetWidgetLife(W5K_enemy))
         set W5K_allyLoss=R2I(W5K_allyInitial-GetWidgetLife(W5K_ally))
@@ -288,6 +291,18 @@ function W5K_Chat takes nothing returns nothing
                 call W5K_Send("K P "+I2S(i)+" "+I2S(W5K_sourceKind[i])+" "+I2S(W5K_sourceX[i])+" "+I2S(W5K_sourceY[i]))
                 call W5K_Send("K T "+I2S(i)+" "+I2S(W5K_targetX[i])+" "+I2S(W5K_targetY[i]))
             endif
+        endif
+    elseif s=="-w5ctl abort" then
+        if W5K_cleaned then
+            call W5K_Send("K ALREADY CLEAN")
+        elseif not W5K_started then
+            call W5K_Send("K NOT STARTED")
+        elseif W5K_done then
+            call W5K_Send("K USE CLEAN")
+        else
+            set W5K_cleaned=true
+            call W5K_Dispose()
+            call W5K_Send("K ABORT")
         endif
     elseif s=="-w5ctl clean" then
         if W5K_cleaned then

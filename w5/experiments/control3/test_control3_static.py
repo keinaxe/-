@@ -40,6 +40,13 @@ class StaticChecks(unittest.TestCase):
         self.assertLess(s.index('if W5K_enemy==null or enemyEvent==null then'),s.index('set W5K_ally=CreateUnit('))
         self.assertIn('K ENEMY FAIL',s)
         self.assertIn('K ALLY FAIL',s)
+    def test_abort_guard_and_callback_check(self):
+        s=section('W5K_Chat')
+        s=s[s.index('elseif s=="-w5ctl abort" then'):s.index('elseif s=="-w5ctl clean" then')]
+        for t in ['if W5K_cleaned then','elseif not W5K_started then','elseif W5K_done then','set W5K_cleaned=true','call W5K_Dispose()']:
+            self.assertIn(t,s)
+        self.assertLess(s.index('set W5K_cleaned=true'),s.index('call W5K_Dispose()'))
+        self.assertIn('if W5K_cleaned then\n        return', section('W5K_End'))
     def test_no_damage_or_field_calls(self):
         self.assertNotIn('UnitDamageTarget(', S)
         self.assertNotIn('TV_VoidTick(', S)
