@@ -33,11 +33,13 @@ def classify(data):
     if not isinstance(refs,dict) or set(refs)!=set(ROLES) or not all(ref(refs[r]) for r in ROLES):
         return 'INCOMPLETE','REF_FORMAT'
     if len({refs[r]['id'] for r in ROLES})!=3: return 'INCOMPLETE','REF_ALIAS'
-    for key in ('early_events','gap_events','overflow'):
+    for key in ('early_events','gap_events','overflow','total_events','unknown_events'):
         v=data.get(key)
         if not isinstance(v,int) or isinstance(v,bool) or v<0: return 'INCOMPLETE','COUNTER'
     if data['overflow']>0: return 'INCOMPLETE','OVERFLOW'
+    if data['unknown_events']>data['total_events']: return 'INCOMPLETE','COUNTER_CONTRADICTION'
     if data['early_events'] or data['gap_events']: return 'FAIL','EARLY_OR_GAP_EVENT'
+    if data['total_events']>0: return 'FAIL','TOTAL_EVENT'
     windows=data.get('windows')
     if not isinstance(windows,list) or len(windows)!=2: return 'INCOMPLETE','WINDOW_COUNT'
     prior_end=None; prior_after=None

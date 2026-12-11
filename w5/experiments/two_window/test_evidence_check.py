@@ -4,7 +4,7 @@ ROLES=('hero','enemy','ally')
 def fixture():
     refs={r:{'id':r,'generation':1} for r in ROLES}
     def sample():return {r:{**refs[r],'valid':True,'hp':100.0} for r in ROLES}
-    return {'preflight':True,'log_complete':True,'refs':refs,'early_events':0,'gap_events':0,'overflow':0,'windows':[{'start':1.0,'end':4.0,'events':dict.fromkeys(ROLES,0),'before':sample(),'after':sample()},{'start':4.1,'end':7.1,'events':dict.fromkeys(ROLES,0),'before':sample(),'after':sample()}]}
+    return {'preflight':True,'log_complete':True,'refs':refs,'early_events':0,'gap_events':0,'overflow':0,'total_events':0,'unknown_events':0,'windows':[{'start':1.0,'end':4.0,'events':dict.fromkeys(ROLES,0),'before':sample(),'after':sample()},{'start':4.1,'end':7.1,'events':dict.fromkeys(ROLES,0),'before':sample(),'after':sample()}]}
 class Evidence(unittest.TestCase):
     def test_complete(self):self.assertEqual(classify(fixture()),('PASS','NEGATIVE_OBSERVATION'))
     def test_claimed_pass_does_not_override_damage(self):
@@ -36,6 +36,19 @@ class Evidence(unittest.TestCase):
             with self.assertRaises(ValueError):load_json('{"x":'+x+'}')
     def test_huge_numeric_input_is_incomplete(self):
         x=fixture();x['windows'][0]['start']=10**400;self.assertEqual(classify(x),('INCOMPLETE','WINDOW_TIME'))
+    def test_total_event_cannot_be_ignored(self):
+        x=fixture();x['total_events']=1;self.assertEqual(classify(x),('FAIL','TOTAL_EVENT'))
+    def test_missing_total_or_unknown_cannot_pass(self):
+        for field in ('total_events','unknown_events'):
+            x=fixture();del x[field];self.assertEqual(classify(x),('INCOMPLETE','COUNTER'))
+    def test_unknown_cannot_exceed_total(self):
+        x=fixture();x['unknown_events']=1;self.assertEqual(classify(x),('INCOMPLETE','COUNTER_CONTRADICTION'))
+    def test_unknown_in_positive_total_is_fail(self):
+        x=fixture();x['unknown_events']=1;x['total_events']=1;self.assertEqual(classify(x),('FAIL','TOTAL_EVENT'))
+    def test_invalid_count_types_are_incomplete(self):
+        for field in ('total_events','unknown_events'):
+            for value in (True,-1,1.0):
+                x=fixture();x[field]=value;self.assertEqual(classify(x),('INCOMPLETE','COUNTER'))
     def test_input_cannot_prove_no_hidden_event(self):
         x=fixture();y=copy.deepcopy(x)
         # Unreported events don't change the supplied evidence and cannot be inferred.
