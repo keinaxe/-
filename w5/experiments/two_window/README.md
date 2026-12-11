@@ -1,0 +1,37 @@
+# W5: offline two-window negative-observation prototype
+
+Scope: response to issue comment `7625063190`. This is **not** a map build, game execution, source of objects, or W5 implementation. Source objects, sufficient isolation and real negative/positive windows remain under independent review. No units or abilities imported and no real damage, W5 or HP windows. The requested `PASS` is strictly an internal model label meaning `NEGATIVE_OBSERVATION`, not proof of no unobserved damage or working gameplay.
+
+## Model and reproduction
+
+`model.py` models single preflight, three declared own refs (opaque identity plus generation), SETUP, WINDOW1, GAP, WINDOW2 and PASS/FAIL/INCOMPLETE/ABORTED. Two windows are consecutive in the same controller/session; there are separate per-role baseline/final HP, changed flags, and per-window event counts. Callback times, samples, events, sources and preflight are externally supplied synthetic inputs, not native observations. Timing thresholds of 3.00–3.25 s are **illustrative model parameters**, not measured WC3 tolerances. The model labels actual damage event or unequal observed real inputs FAIL; missing/invalid/mismatched refs, invalid values/time, overflow or timeout INCOMPLETE. An explicitly delivered event batch represents events accumulated before fail-stop; incomplete overflow takes precedence, while partial data and counters remain. Abort is separate. Cleanup only returns declared owned model identities once after a terminal state; it performs no real action.
+
+For reproducibility, on Python 3.13.18:
+
+```sh
+python3 -m unittest discover -s w5/experiments/two_window -p 'test_*.py' -v
+```
+
+Result: **26/26** (23 model + 3 static source checks). Coverage includes two same-session windows and unchanged HP, fractional change, early/in-window/gap event, missing/replaced refs and duplicate identity, timeout/abort, overflow, retry, clocks, idempotent own-only cleanup. Three tests are deliberate limitations: undelivered pre-setup event and unobserved intermediate change can still yield PASS; a falsely declared foreign ref is treated as owned, so actual ownership **must be independently established**. It demonstrates why a software model cannot independently prove those inputs. `float32` test shows that Python values 5000.0 and 5000.000001 collapse to the same synthetic binary32 observation: unchanged sampled values do not rule out a change below observation precision.
+
+Python floats are host double precision; `float32()` is an optional explicit test conversion, not a claim about Warcraft/JASS runtime. Exact input comparisons occur before conversion for output; this avoids the `R2I` truncation identified in control3, but may still miss changes lost before observation. Tolerances, damage event behavior, timers and representable reals in Warcraft 1.26 have **not** been experimentally established. `PASS` does not rule out changes between samples, events before registration, false supplied identities/ownership, or unreported triggers. `preflight=True` is a caller assertion, not verification. A real monitor requires separately audited event hooks, allocation, liveness, deterministic owned-only cleanup and actual clock/watchdog behavior. No such adapter is supplied.
+
+## Isolated JASS sketch
+
+`offline_probe.j` and `offline_driver.j` take synthetic integer identities/generations and synthetic real HP/time values only. They contain no `CreateUnit`, real unit handles, damage, timers, trigger registration, project globals or map entrypoint; `W5O_Driver` is a pure JASS function and **has not been executed**. `W5O_Reset` exists only to let a synthetic test driver run several cases; it is not a permitted in-game restart. Three static Python tests check absence of obvious calls and that real values are compared before integer conversion, not runtime behavior. JASS sketch is intentionally **not feature-equivalent to Python**: no real ref ownership/liveness, event source record/unknown-source classification, independently complete event log, precise status on every invalid condition, nonfinite float validation, actual elapsed-clock verification, native resources or unit cleanup. Its synthetic `W5O_Clean` only flips a flag. Do not integrate or run it as a game test.
+
+The driver is an expected-value sketch (pass two windows; fractional change; early event and idempotent cleanup), not a result. Static compile using a locally built pjass and the 1.26 libraries:
+
+```sh
+/tmp/torvin-pjass/pjass /home/user/.cache/w5-private/common.j /home/user/.cache/w5-private/Blizzard.j w5/experiments/two_window/offline_probe.j w5/experiments/two_window/offline_driver.j
+```
+
+Result: parse successful **12866 lines total** (2418 common + 10230 Blizzard + 175 probe + 43 driver), exit 0. This validates syntax/type names only, not execution or numerical behavior. pjass executable SHA `d65ab57a6406c5c912744a63e3a3d5f0a814b20893df7d0e27c0852db1462482`; `common.j` SHA `9cb04da1c75dd30025d96fec12b4302c2f6a1f1a8c864b66d6cf52c65ecde924`; `Blizzard.j` SHA `d290865bd673f8394f4e6fb7b4d6720412fed3a447877523cec9e54e65b8e62c`. Repo SHA-256 values:
+
+* `model.py` `1463586fefc1b7e1ac84365a705bdeae6b547a65ff48ecfeccc2955f1f3f5c76`
+* `test_model.py` `b51550c57dd2340d00415bad6af932f43648d16cb1015c0041a9f0e619e21152`
+* `test_probe_static.py` `d8add28e13206a29e78014560d92757b661f8b80d1effa1ec155419b4b2a30c6`
+* `offline_probe.j` `16e2df038b277d6670500e3fc68c5a56e1022fa3f3ba2437bff070f833fb548b`
+* `offline_driver.j` `ad3e9133275ae97be6c3d71df3cc1f693ee7778a135f28bfee835388dfe287e3`
+
+Next independently review the object source and protocol; expand only safe offline edge tests, with any JASS/game adapter and in-game validation gated by separate review. Neither a Python PASS nor pjass success authorizes HP windows or the field.
