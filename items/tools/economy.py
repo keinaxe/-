@@ -1,0 +1,204 @@
+#!/usr/bin/env python3
+"""Экономика карты из war3map.j: доходы, награды, затраты.
+
+Статический разбор скрипта карты — НЕ игровой тест. Все числа помечены
+как «из кода», источники указаны построчно.
+
+    python3 tools/economy.py                 # сводка
+    python3 tools/economy.py --waves         # доход по волнам
+    python3 tools/economy.py --formula       # формулы с цитатами
+    python3 tools/economy.py --json
+"""
+import json
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE))
+
+MAP = os.environ.get('ITEMS_BASE_MAP', '/home/user/Castle Defense v 1.7.w3x')
+
+
+def _jass():
+    from mpq import MpqReader
+    with open(MAP, 'rb') as f:
+        raw = f.read()
+    off = 512 if raw[:4] == b'HM3W' else 0
+    return MpqReader(raw[off:]).read('war3map.j').decode('utf-8', errors='surrogateescape')
+
+
+def formula(j, name, span=900, back=400):
+    i = j.find(name)
+    if i < 0:
+        return None
+    return j[max(0, i - back):i + span]
+
+
+def waves(j):
+    """Типы юнитов по волнам: ищем массивы волн."""
+    out = {}
+    # udg_CDWaveNames используется для подписи; состав берём из инициализации
+    for m in re.finditer(r"set udg_CDWaveName\w*\[(\d+)\] = \"([^\"]+)\"", j):
+        out[int(m.group(1))] = m.group(2)
+    return out
+
+
+def creatures(j):
+    """Таблица CDTypeInfo: rank (0..3) и trait (0..4) по типам юнитов."""
+    rows = {}
+    for m in re.finditer(r"SaveInteger\(udg_CDTypeInfo, '([^']+)', ([01]), (-?[\w']+)\)", j):
+        code, key, val = m.group(1), int(m.group(2)), m.group(3)
+        if val.startswith("'") and val.endswith("'"):
+            continue          # ссылка на другую запись, не число
+        rows.setdefault(code, {})[key] = int(val)
+    return rows
+
+
+def bounties(wave_no, rank=0, trait=0):
+    """Формула награды за убийство (из Trig_CreepDies_03)."""
+    gold = 5 + wave_no
+    if rank == 3:
+        gold = 2 * gold
+    elif rank == 2:
+        gold = gold + max(2, gold * 30 // 100)
+    if trait == 4:
+        gold = gold + max(1, gold // 4)
+    return gold
+
+
+def main(argv):
+    j = _jass()
+    if '--formula' in argv:
+        for name in ('local integer gold = 5 + udg_WaveNumber',
+                     'Казначей повержен',
+                     'Волна отбита',
+                     'AdjustPlayerStateBJ( 100'):
+            blk = formula(j, name)
+            print('=== %s' % name)
+            print(blk)
+            print()
+        return 0
+
+    rows = creatures(j)
+    ranks = {}
+    for code, d in rows.items():
+        ranks.setdefault((d.get(0, 0), d.get(1, 0)), []).append(code)
+    print('типов юнитов в CDTypeInfo: %d' % len(rows))
+    for (rank, trait), codes in sorted(ranks.items()):
+        print('  ранг %d, trait %d: %2d типов' % (rank, trait, len(codes)))
+
+    if '--waves' in argv:
+        print('\nнаграда за 1 моба по формуле (5 + номер волны):')
+        print('%6s %10s %10s %10s' % ('волна', 'обычный', 'ранг 2', 'ранг 3'))
+        for w in range(1, 51):
+            print('%6d %10d %10d %10d'
+                  % (w, bounties(w), bounties(w, 2), bounties(w, 3)))
+        return 0
+
+    if '--json' in argv:
+        print(json.dumps({'units': rows,
+                          'bounty_1_50': {str(w): {'normal': bounties(w),
+                                                   'rank2': bounties(w, 2),
+                                                   'rank3': bounties(w, 3)}
+                                          for w in range(1, 51)}},
+                         ensure_ascii=False, indent=1))
+        return 0
+
+    print('\nформулы:')
+    for name, label in (('local integer gold = 5 + udg_WaveNumber', 'награда за убийство'),
+                        ('Казначей повержен', 'казначей'),
+                        ('Волна отбита', 'конец волны')):
+        blk = formula(j, name, span=320, back=60)
+        print('--- %s' % label)
+        print((blk or 'не найдено').replace('\r\n', '\n')[:400])
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv))
+
+
+# --- модель дохода волны (из кода, не игровой тест) -------------------------
+
+def wave_creatures(w, humans=1):
+    """Сколько мобов создаёт волна. Trig_WaveStart_01_Actions."""
+    return ((8 + 3 * w) * (20 + 10 * humans) + 50) // 100
+
+
+def wave_elites(w):
+    """Элит в волне: 1 + (волна-1)/15. CD_PickWaveType / WaveStart."""
+    return 1 + (w - 1) // 15
+
+
+def specials(w):
+    """Случайных «специальных» мобов: GetRandomInt(1,3) — от 1 до 3."""
+    return (1, 3)
+
+
+def wave_income(w, humans=1, all_kills_to_hero=True):
+    """Доход волны в золоте.
+
+    all_kills_to_hero=True — верхняя оценка: каждое убийство засчитано герою.
+    Награда идёт ТОЛЬКО убийце (AdjustPlayerStateBJ(gold, GetOwningPlayer(GetKillingUnitBJ()))),
+    поэтому если замок/башни добьют часть волны, доход меньше.
+    """
+    n = wave_creatures(w, humans)
+    e = min(wave_elites(w), n)
+    base = bounties(w)
+    elite = bounties(w, 2)      # элита карты = ранг 2
+    # специальные: доля в [1..3] от n, средний trait = 2.5 => 3/5 шанс trait==4 (+25%)
+    s_min, s_max = specials(w)
+    s_avg = (s_min + s_max) / 2.0
+    frac_trait4 = 1.0 / 5.0
+    normal = max(0, n - e)
+    mob = normal * base + e * elite
+    if not all_kills_to_hero:
+        mob *= 0.0
+    # надбавка trait==4 у обычных и специальных
+    bonus_trait4 = (normal * frac_trait4) * max(1, base // 4) * (s_avg / n if n else 0)
+    treasure = 50                                   # CD_TreasureDeath, каждому
+    clear = 0 if w == 50 else 100                   # Trig_CreepDies_03
+    return {
+        'wave': w, 'creatures': n, 'elites': e,
+        'mob_gold': int(mob + bonus_trait4),
+        'treasure': treasure, 'clear': clear,
+        'total': int(mob + bonus_trait4) + treasure + clear,
+    }
+
+
+def cumulative(waves=50, humans=1):
+    total = 0
+    out = []
+    for w in range(1, waves + 1):
+        r = wave_income(w, humans)
+        total += r['total']
+        r['cumulative'] = total
+        out.append(r)
+    return out
+
+
+def craft_cost(recipe_id):
+    """Реальная стоимость сборки: igol компонентов + цена свитка.
+
+    Результаты рецептов в лавках НЕ продаются (0 из 49 в usei), поэтому
+    купить предмет за его igol нельзя — только собрать по компонентам.
+    """
+    import balance as B
+    _res, comps, _b, _e = B.RECIPES[recipe_id]
+    return sum(B.price_of(c) for c in comps) + B.recipe_cost_of(recipe_id)
+
+
+def markup_table():
+    """igol результата минус реальная стоимость сборки."""
+    import balance as B
+    import texts as TX
+    out = []
+    for rid in sorted(B.RECIPES):
+        res = B.RECIPES[rid][0]
+        craft = craft_cost(rid)
+        igol = B.price_of(res)
+        out.append({'recipe': rid, 'item': res, 'name': B.name_of(res),
+                    'tier': TX.tier_of(rid), 'craft': craft, 'igol': igol,
+                    'delta': igol - craft})
+    return out
