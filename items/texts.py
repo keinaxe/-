@@ -212,7 +212,14 @@ if __name__ == '__main__':
     print(describe_component('I033').replace('|n', '\n'))
 
 def tooltip_body(rid):
-    """Тело тултипа: СОСТОЯНИЕ + статы + цены ИЗ МОДЕЛИ (не из старых текстов)."""
+    """Тело тултипа результата: статы + цены, КАК В ИГРЕ.
+
+    Цена предмета — фактический igol результата (та же цифра стоит в игре).
+    Компоненты и свиток показаны как «из чего собирается» с их igol.
+    Их сумма намеренно НЕ объявляется итогом: в исходной карте igol не
+    построен по формуле «компоненты + свиток» (47 из 49 расходятся),
+    и обещать арифметику, которой нет в игре, нельзя.
+    """
     res, comps, bonus, eff = B.RECIPES[rid]
     tier = tier_of(rid)
     stats = result_stats_real(rid)
@@ -220,15 +227,13 @@ def tooltip_body(rid):
     sl = stat_lines(stats)
     if sl:
         lines.append('; '.join(sl) + '.')
-    # цены — из той же модели, что пишет igol
+    price = B.price_of(res)          # фактическая цена в карте
     scroll = B.recipe_cost_of(rid)
-    total = B.price_of_item(res)
-    base = total - scroll
+    lines.append('|cffffcc00Цена предмета:|r %d зол.' % price)
     lines.append('|cffffcc00Из чего собирается:|r')
     for c in comps:
-        lines.append('  • %s (%d зол.)' % (B.name_of(c), B.price_of_item(c)))
+        lines.append('  • %s (%d зол. в лавке)' % (B.name_of(c), B.price_of(c)))
     lines.append('|cffffcc00Свиток рецепта:|r %d зол.' % scroll)
-    lines.append('|cffffcc00Итого за сборку:|r %d зол.' % total)
     return '|n'.join(lines)
 
 
@@ -239,16 +244,20 @@ def tooltip_name(rid):
     return '%s[%s]|r %s' % (COLOR[tier], TIER_WORD[tier], B.name_of(res))
 
 def describe_scroll(rid):
-    """Описание свитка: компоненты + цены ИЗ МОДЕЛИ (старые числа не переносим)."""
+    """Описание свитка: что во что собирается + реальные цены карты.
+
+    Итог НЕ объявляется суммой: цена результата в карте — своё поле igol,
+    оно не обязано равняться компоненты + свиток.
+    """
     res, comps, bonus, eff = B.RECIPES[rid]
     tier = tier_of(rid)
     scroll = B.recipe_cost_of(rid)
-    total = B.price_of_item(res)
+    price = B.price_of(res)          # фактическая цена результата в карте
     lines = ['%s[Свиток]|r %s' % (COLOR[tier], B.name_of(rid))]
     lines.append('|cffffcc00Собирается в:|r %s' % B.name_of(res))
     lines.append('|cffffcc00Компоненты:|r')
     for c in comps:
-        lines.append('  • %s (%d зол.)' % (B.name_of(c), B.price_of_item(c)))
+        lines.append('  • %s (%d зол. в лавке)' % (B.name_of(c), B.price_of(c)))
     lines.append('|cffffcc00Цена свитка:|r %d зол.' % scroll)
-    lines.append('|cffffcc00Итого за сборку:|r %d зол.' % total)
+    lines.append('|cffffcc00Цена предмета в лавке:|r %d зол.' % price)
     return '|n'.join(lines)

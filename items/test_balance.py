@@ -319,26 +319,82 @@ class TestPackageIntegrity(unittest.TestCase):
 
 
 class TestTooltipMatchesModel(unittest.TestCase):
-    """Согласовано с основным агентом: числа в тексте = числа в модели."""
+    """Решение основного агента (12:33Z): в подсказке — РЕАЛЬНЫЕ цены карты.
 
-    def test_scroll_and_total_in_body(self):
+    Цена предмета в тексте должна совпадать с той, что игра берёт из igol.
+    Сумма компонентов + свиток итогом не объявляется.
+    """
+
+    def test_item_price_matches_card(self):
+        """Цена предмета в теле тултипа == igol результата в карте."""
+        import texts as TX
+        import re as _re
+        for rid in B.RECIPES:
+            res = B.RECIPES[rid][0]
+            body = TX.tooltip_body(rid)
+            m = _re.search(r'Цена предмета:\|r (\d+)', body)
+            self.assertIsNotNone(m, rid)
+            self.assertEqual(int(m.group(1)), B.price_of(res), rid)
+
+    def test_scroll_price_matches_card(self):
         import texts as TX
         import re as _re
         for rid in B.RECIPES:
             body = TX.tooltip_body(rid)
-            m1 = _re.search(r'Свиток рецепта:\|r (\d+)', body)
-            m2 = _re.search(r'Итого за сборку:\|r (\d+)', body)
-            self.assertIsNotNone(m1, rid)
-            self.assertIsNotNone(m2, rid)
-            self.assertEqual(int(m1.group(1)), B.recipe_cost_of(rid), rid)
-            self.assertEqual(int(m2.group(1)), B.price_of_item(B.RECIPES[rid][0]), rid)
+            m = _re.search(r'Свиток рецепта:\|r (\d+)', body)
+            self.assertIsNotNone(m, rid)
+            self.assertEqual(int(m.group(1)), B.recipe_cost_of(rid), rid)
+
+    def test_no_sum_claimed_as_total(self):
+        """Текст не обещает, что компоненты + свиток = цена предмета."""
+        import texts as TX
+        for rid in B.RECIPES:
+            for text in (TX.tooltip_body(rid), TX.describe_scroll(rid)):
+                self.assertNotIn('Итого за сборку', text, rid)
+                self.assertNotIn('сумма', text.lower(), rid)
+
+    def test_scroll_card_price_matches(self):
+        """Описание свитка показывает ту же цену, что игра."""
+        import texts as TX
+        import re as _re
+        for rid in B.RECIPES:
+            res = B.RECIPES[rid][0]
+            text = TX.describe_scroll(rid)
+            m = _re.search(r'Цена предмета в лавке:\|r (\d+)', text)
+            self.assertIsNotNone(m, rid)
+            self.assertEqual(int(m.group(1)), B.price_of(res), rid)
 
     def test_component_prices_in_body(self):
+        """Цены компонентов — их igol в карте, а не пересчёт модели."""
         import texts as TX
         for rid in B.RECIPES:
             body = TX.tooltip_body(rid)
             for c in B.RECIPES[rid][1]:
-                self.assertIn('(%d зол.)' % B.price_of_item(c), body, (rid, c))
+                self.assertIn('(%d зол. в лавке)' % B.price_of(c), body, (rid, c))
+
+    def test_no_price_of_model_leaks(self):
+        """В строке цены предмета стоит картовая цена, а не цена модели.
+
+        Проверяем именно строки цены: «1800» может законно стоять как цена
+        компонента другого предмета, поэтому поиск по всему тексту дал бы
+        ложное срабатывание.
+        """
+        import texts as TX
+        import re as _re
+        for rid in B.RECIPES:
+            res = B.RECIPES[rid][0]
+            model = B.price_of_item(res)
+            card = B.price_of(res)
+            if model == card:
+                continue
+            body = TX.tooltip_body(rid)
+            scroll = TX.describe_scroll(rid)
+            m1 = _re.search(r'Цена предмета:\|r (\d+)', body)
+            m2 = _re.search(r'Цена предмета в лавке:\|r (\d+)', scroll)
+            self.assertEqual(int(m1.group(1)), card, rid)
+            self.assertEqual(int(m2.group(1)), card, rid)
+            self.assertNotEqual(int(m1.group(1)), model, rid)
+            self.assertNotEqual(int(m2.group(1)), model, rid)
 
     def test_no_stale_numbers_from_orig(self):
         """Старые числа из data/recipes.json не должны попадать в тултип."""
