@@ -1,4 +1,27 @@
 // QA draft: machine-gun turret placement and experimental physical attacks, not production ready.
+// AGENT-2 rev3: ALL preliminary tunables are isolated here. NONE of these
+// values is approved by the owner; they must be confirmed against the final
+// object data and by an in-game measurement. See q_turrets/SEMANTICS.md.
+function TV_FlamePrimaryMaxRange takes nothing returns real
+    // Must equal the tfXX unit's real attack/acquisition range. The main
+    // agent's local QA builder reports 450 for tfXX; rev2 used 700. Aligned
+    // to 450 here, but 450 itself is still PRELIMINARY until object data of
+    // the final assembled map is published.
+    return 450.00
+endfunction
+function TV_FlameConeRange takes nothing returns real
+    // Preliminary design cone radius, independent of the weapon range.
+    return 450.00
+endfunction
+function TV_FlameFreshness takes nothing returns real
+    // Preliminary. Equal to the 1.00 s timer tick: PHASE DEPENDENCE remains
+    // unresolved and needs an in-game measurement of attack age per pulse.
+    return 1.00
+endfunction
+function TV_FlameTargetBudget takes nothing returns integer
+    // Preliminary. slot 0 is reserved for the primary; at most 63 secondaries.
+    return 64
+endfunction
 // Ranks 10/20 for extra slots are preliminary and need user confirmation.
 // AGENT-2 PATCH (issue #2): the flame turret now delivers exactly one scripted
 // damage event per valid enemy per 1.00 s pulse, including the primary target.
@@ -12,6 +35,12 @@
 // budget 64, aligned owner-death contract, fixed QA bench off-by-one and
 // trigger cleanup. New limits 700 / 1.00 s / 64 are PRELIMINARY and need
 // owner approval. See q_turrets/SEMANTICS.md and TESTPLAN_NATIVE_ATTACK.md.
+// REV3 (2nd independent review): primary range aligned to the reported
+// object data (450, still preliminary); full FirstOfGroup loop bounded by
+// the budget (GroupEnumUnitsInRange itself is NOT bounded); damage phase
+// revalidates turret and each target before every UnitDamageTarget call;
+// QA line prints saved/calls/skipped/age instead of the misleading
+// "events". Continued pulsing after owner death is NOT approved.
 function TV_TurretRelease takes unit u, boolean removeNow returns nothing
     local integer uk=GetHandleId(u)
     local timer t=LoadTimerHandle(udg_BY_Timers,uk,78110)
@@ -29,7 +58,7 @@ function TV_TurretRelease takes unit u, boolean removeNow returns nothing
     call RemoveSavedInteger(udg_BY_Timers,uk,78125)
     set i=0
     loop
-        exitwhen i>=64
+        exitwhen i>=TV_FlameTargetBudget()
         call RemoveSavedHandle(udg_BY_Timers,uk,78140+i)
         set i=i+1
     endloop
@@ -101,16 +130,30 @@ function TV_TurretDeath takes nothing returns nothing
     endif
     set u=null
 endfunction
-// AGENT-2 rev2: one pulse per flame turret instance.
-// PRELIMINARY target/aim contract (needs owner approval, SEMANTICS.md):
+// AGENT-2 rev3: one pulse per flame turret instance.
+// PRELIMINARY target/aim contract (NOT approved; SEMANTICS.md):
 //  * primary comes ONLY from EVENT_PLAYER_UNIT_ATTACKED (TV_TurretAttack);
-//  * it must be alive, not removed, not dead, hostile to the turret owner,
-//    within 700 units, and the attack must be no older than 1.00 s;
-//  * otherwise the pulse is skipped WITHOUT damage;
-//  * secondaries: 450 / 60 degree cone, living enemies, no allies/dead.
-// All valid targets are snapshotted into hashtable slots 78140+i BEFORE any
-// UnitDamageTarget call, so a damage callback cannot invalidate a group that
-// is still being iterated. Budget: 64 targets per pulse (preliminary).
+//    whether a zero-damage weapon still produces that event is UNVERIFIED;
+//  * primary must be alive, not removed, hostile, within
+//    TV_FlamePrimaryMaxRange() and attacked within TV_FlameFreshness();
+//  * the 1.00 s tick and 1.00 s freshness create a PHASE DEPENDENCE: some
+//    pulses may legitimately skip. The QA line prints the measured age.
+//  * secondaries: cone TV_FlameConeRange() / 60 degrees, living enemies.
+//
+// SNAPSHOT PHASE: valid targets are stored in 78140+i BEFORE any damage.
+// The loop is bounded by TV_FlameTargetBudget(): it STOPS enumerating once
+// the budget is full. GroupEnumUnitsInRange has already collected EVERY unit
+// in range before this loop, so the native enumeration itself is NOT bounded
+// by 64; this patch makes NO claim of bounded callback time. Remaining
+// candidates are dropped and their number is unknown without a full pass.
+// Order is engine-defined (FirstOfGroup), not nearest-first: needs a decision.
+//
+// DAMAGE PHASE: iterate saved slots. Before EACH UnitDamageTarget the turret
+// and the target are revalidated, because an earlier damage callback may have
+// removed, killed, changed side or moved a saved unit, or removed the turret.
+// Handle reuse after RemoveUnit is a JASS risk that only an in-game test can
+// settle. A saved slot is removed BEFORE the damage call so a callback cannot
+// see a stale slot. "saved" is a SLOT COUNT, not a measured event count.
 function TV_TurretFlamePulse takes nothing returns nothing
     local timer t=GetExpiredTimer()
     local integer tk=GetHandleId(t)
@@ -119,7 +162,10 @@ function TV_TurretFlamePulse takes nothing returns nothing
     local unit h
     local integer rank
     local integer pc
-    local integer hits
+    local integer saved
+    local integer calls
+    local integer skipped
+    local integer budget
     local integer i
     local real raw
     local real tx
@@ -133,9 +179,15 @@ function TV_TurretFlamePulse takes nothing returns nothing
     local real dot
     local real facing
     local real pdist2
+    local real age
+    local real coneRange
+    local real coneRange2
+    local real primaryRange2
     local unit primary
     local unit u
     local group g
+    local integer budgetReached=0
+    local integer aborted=0
     if turret==null or GetUnitTypeId(turret)==0 or GetWidgetLife(turret)<=0.405 then
         set turret=null
         set t=null
@@ -143,8 +195,8 @@ function TV_TurretFlamePulse takes nothing returns nothing
     endif
     set k=GetHandleId(turret)
     set h=LoadUnitHandle(udg_BY_Timers,k,78112)
-    // CONTRACT: the turret keeps pulsing while the owner hero is DEAD; it stops
-    // only if the owner handle is removed/null. Mirrored in flame_model.py.
+    // PRELIMINARY, NOT APPROVED: pulses continue while the owner hero is dead;
+    // they stop only if the owner handle is removed/null. Needs owner decision.
     if h==null or GetUnitTypeId(h)==0 then
         set h=null
         set turret=null
@@ -157,9 +209,15 @@ function TV_TurretFlamePulse takes nothing returns nothing
     set raw=55.00+5.00*I2R(rank-1)+0.10*I2R(GetHeroAgi(h,true))
     set tx=GetUnitX(turret)
     set ty=GetUnitY(turret)
+    set coneRange=TV_FlameConeRange()
+    set coneRange2=coneRange*coneRange
+    set primaryRange2=TV_FlamePrimaryMaxRange()*TV_FlamePrimaryMaxRange()
+    set budget=TV_FlameTargetBudget()
+    // 78114 stores clock+2.00 at attack time; exp-2.00 is the attack time.
+    set age=udg_BY_Clock-(LoadReal(udg_BY_Timers,k,78114)-2.00)
     set primary=LoadUnitHandle(udg_BY_Timers,k,78113)
     if primary!=null then
-        if GetUnitTypeId(primary)==0 or GetWidgetLife(primary)<=0.405 or IsUnitType(primary,UNIT_TYPE_DEAD) or not IsUnitEnemy(primary,GetOwningPlayer(turret)) or LoadReal(udg_BY_Timers,k,78114)<udg_BY_Clock or LoadReal(udg_BY_Timers,k,78114)-2.00<udg_BY_Clock-1.00 then
+        if GetUnitTypeId(primary)==0 or GetWidgetLife(primary)<=0.405 or IsUnitType(primary,UNIT_TYPE_DEAD) or not IsUnitEnemy(primary,GetOwningPlayer(turret)) or LoadReal(udg_BY_Timers,k,78114)<udg_BY_Clock or age>TV_FlameFreshness() then
             set primary=null
         endif
     endif
@@ -167,12 +225,12 @@ function TV_TurretFlamePulse takes nothing returns nothing
         set dx=GetUnitX(primary)-tx
         set dy=GetUnitY(primary)-ty
         set pdist2=dx*dx+dy*dy
-        if pdist2>490000.00 then
+        if pdist2>primaryRange2 then
             set primary=null
         endif
     endif
     if primary==null then
-        call DisplayTimedTextToPlayer(GetOwningPlayer(h),0,0,40,"QA flame pulse "+I2S(pc)+" skipped: no valid recent attack target")
+        call DisplayTimedTextToPlayer(GetOwningPlayer(h),0,0,40,"QA flame pulse "+I2S(pc)+" skipped: no valid recent attack target age "+R2S(age))
         set h=null
         set turret=null
         set t=null
@@ -187,43 +245,86 @@ function TV_TurretFlamePulse takes nothing returns nothing
         set dy=Sin(facing)
         set len2=1.00
     endif
-    // Snapshot phase. No damage is dealt while iterating the group.
+    // ---- SNAPSHOT PHASE: no damage while iterating the group.
     set g=CreateGroup()
     call SaveUnitHandle(udg_BY_Timers,k,78140,primary)
-    set hits=1
-    call GroupEnumUnitsInRange(g,tx,ty,450.00,null)
+    set saved=1
+    call GroupEnumUnitsInRange(g,tx,ty,coneRange,null)
     loop
+        exitwhen saved>=budget
         set u=FirstOfGroup(g)
         exitwhen u==null
         call GroupRemoveUnit(g,u)
-        if hits<64 then
-            if u!=primary and GetWidgetLife(u)>0.405 and IsUnitEnemy(u,GetOwningPlayer(turret)) and not IsUnitType(u,UNIT_TYPE_DEAD) then
+        if u!=primary and GetWidgetLife(u)>0.405 and IsUnitEnemy(u,GetOwningPlayer(turret)) and not IsUnitType(u,UNIT_TYPE_DEAD) then
+            set x=GetUnitX(u)-tx
+            set y=GetUnitY(u)-ty
+            set dist2=x*x+y*y
+            set dot=x*dx+y*dy
+            if dist2<=coneRange2 and (dist2<0.01 or (dot>0.00 and dot*dot>=0.75*dist2*len2)) then
+                call SaveUnitHandle(udg_BY_Timers,k,78140+saved,u)
+                set saved=saved+1
+            endif
+        endif
+    endloop
+    if saved>=budget then
+        set budgetReached=1
+    endif
+    call DestroyGroup(g)
+    // ---- DAMAGE PHASE: slots only; no live group is touched here.
+    call SaveBoolean(udg_BY_Timers,k,78115,true)
+    set calls=0
+    set skipped=0
+    set i=0
+    loop
+        exitwhen i>=saved or aborted==1
+        set u=LoadUnitHandle(udg_BY_Timers,k,78140+i)
+        call RemoveSavedHandle(udg_BY_Timers,k,78140+i)
+        // A callback from the previous damage may have removed the turret.
+        if turret==null or GetUnitTypeId(turret)==0 or GetWidgetLife(turret)<=0.405 or GetOwningPlayer(turret)==null then
+            set aborted=1
+        elseif u!=null then
+            // Revalidate AFTER any earlier callback had a chance to mutate it.
+            if GetUnitTypeId(u)!=0 and GetWidgetLife(u)>0.405 and not IsUnitType(u,UNIT_TYPE_DEAD) and IsUnitEnemy(u,GetOwningPlayer(turret)) then
                 set x=GetUnitX(u)-tx
                 set y=GetUnitY(u)-ty
                 set dist2=x*x+y*y
                 set dot=x*dx+y*dy
-                if dist2<=202500.00 and (dist2<0.01 or (dot>0.00 and dot*dot>=0.75*dist2*len2)) then
-                    call SaveUnitHandle(udg_BY_Timers,k,78140+hits,u)
-                    set hits=hits+1
+                if i==0 then
+                    if dist2<=primaryRange2 then
+                        call UnitDamageTarget(turret,u,raw,false,false,ATTACK_TYPE_MELEE,DAMAGE_TYPE_NORMAL,WEAPON_TYPE_WHOKNOWS)
+                        set calls=calls+1
+                    else
+                        set skipped=skipped+1
+                    endif
+                else
+                    if dist2<=coneRange2 and (dist2<0.01 or (dot>0.00 and dot*dot>=0.75*dist2*len2)) then
+                        call UnitDamageTarget(turret,u,raw,false,false,ATTACK_TYPE_MELEE,DAMAGE_TYPE_NORMAL,WEAPON_TYPE_WHOKNOWS)
+                        set calls=calls+1
+                    else
+                        set skipped=skipped+1
+                    endif
                 endif
+            else
+                set skipped=skipped+1
             endif
+        else
+            set skipped=skipped+1
         endif
-    endloop
-    call DestroyGroup(g)
-    // Damage phase: iterates hashtable slots, not a live group.
-    call SaveBoolean(udg_BY_Timers,k,78115,true)
-    set i=0
-    loop
-        exitwhen i>=hits
-        set u=LoadUnitHandle(udg_BY_Timers,k,78140+i)
-        if u!=null then
-            call UnitDamageTarget(turret,u,raw,false,false,ATTACK_TYPE_MELEE,DAMAGE_TYPE_NORMAL,WEAPON_TYPE_WHOKNOWS)
-        endif
-        call RemoveSavedHandle(udg_BY_Timers,k,78140+i)
         set i=i+1
     endloop
+    if aborted==1 then
+        set i=saved
+        loop
+            exitwhen i>=budget
+            call RemoveSavedHandle(udg_BY_Timers,k,78140+i)
+            set i=i+1
+        endloop
+    endif
     call RemoveSavedBoolean(udg_BY_Timers,k,78115)
-    call DisplayTimedTextToPlayer(GetOwningPlayer(h),0,0,40,"QA flame pulse "+I2S(pc)+" raw "+R2S(raw)+" events "+I2S(hits)+" t "+R2S(udg_BY_Clock))
+    // "saved" = snapshot slots, "calls" = attempted UnitDamageTarget calls.
+    // NEITHER is a measured EVENT_UNIT_DAMAGED count: that is counted per QA
+    // dummy in child key 78130 by TV_QAFlameDamageEvent.
+    call DisplayTimedTextToPlayer(GetOwningPlayer(h),0,0,40,"QA flame pulse "+I2S(pc)+" raw "+R2S(raw)+" saved "+I2S(saved)+" calls "+I2S(calls)+" skipped "+I2S(skipped)+" budget "+I2S(budgetReached)+" aborted "+I2S(aborted)+" age "+R2S(age)+" t "+R2S(udg_BY_Clock))
     set u=null
     set primary=null
     set g=null
@@ -575,7 +676,7 @@ function TV_QAFlameConeProbe takes nothing returns nothing
     loop
         exitwhen i>5
         set u=LoadUnitHandle(udg_BY_Timers,k,1+i)
-        call DisplayTimedTextToPlayer(GetOwningPlayer(h),0,0,50,"QA cone target "+I2S(i)+" hp "+R2S(GetWidgetLife(u))+" events "+I2S(LoadInteger(udg_BY_Timers,GetHandleId(u),78130))+" x "+R2S(GetUnitX(u)-GetUnitX(turret))+" y "+R2S(GetUnitY(u)-GetUnitY(turret)))
+        call DisplayTimedTextToPlayer(GetOwningPlayer(h),0,0,50,"QA cone target "+I2S(i)+" hp "+R2S(GetWidgetLife(u))+" measured_dmg_events "+I2S(LoadInteger(udg_BY_Timers,GetHandleId(u),78130))+" x "+R2S(GetUnitX(u)-GetUnitX(turret))+" y "+R2S(GetUnitY(u)-GetUnitY(turret)))
         call TV_QACleanupDummyDamage(u)
         set i=i+1
     endloop
@@ -688,7 +789,7 @@ function TV_QATurretCommand takes nothing returns nothing
         elseif cmd=="-flamestate" then
             set u=LoadUnitHandle(udg_BY_Timers,GetHandleId(h),78101)
             if u!=null then
-                call DisplayTimedTextToPlayer(p,0,0,50,"QA flame state owner "+I2S(GetHandleId(LoadUnitHandle(udg_BY_Timers,GetHandleId(u),78112)))+" primary "+I2S(GetHandleId(LoadUnitHandle(udg_BY_Timers,GetHandleId(u),78113)))+" exp "+R2S(LoadReal(udg_BY_Timers,GetHandleId(u),78114))+" pulses "+I2S(LoadInteger(udg_BY_Timers,GetHandleId(u),78125))+" clock "+R2S(udg_BY_Clock)+" order "+I2S(GetUnitCurrentOrder(u)))
+                call DisplayTimedTextToPlayer(p,0,0,50,"QA flame state owner "+I2S(GetHandleId(LoadUnitHandle(udg_BY_Timers,GetHandleId(u),78112)))+" primary "+I2S(GetHandleId(LoadUnitHandle(udg_BY_Timers,GetHandleId(u),78113)))+" exp "+R2S(LoadReal(udg_BY_Timers,GetHandleId(u),78114))+" age "+R2S(udg_BY_Clock-(LoadReal(udg_BY_Timers,GetHandleId(u),78114)-2.00))+" pulses "+I2S(LoadInteger(udg_BY_Timers,GetHandleId(u),78125))+" clock "+R2S(udg_BY_Clock)+" order "+I2S(GetUnitCurrentOrder(u)))
             endif
         elseif cmd=="-flamenopulse" then
             set u=LoadUnitHandle(udg_BY_Timers,GetHandleId(h),78101)
