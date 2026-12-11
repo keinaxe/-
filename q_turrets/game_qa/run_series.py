@@ -43,7 +43,8 @@ def main():
     env.update(DISPLAY=':226',WINEPREFIX=str(root/'prefix'),WINEDEBUG='-all',
                LD_LIBRARY_PATH='/home/user/.cache/agent2-mpq/root/usr/lib:/home/user/.cache/agent2-mpq/root/usr/lib/x86_64-linux-gnu',
                PYTHONPATH='/home/user/work/tools/pylibs')
-    records=[]
+    indexfile=results/(a.tag+'-series.json')
+    records=json.loads(indexfile.read_text()) if indexfile.exists() else []
     for name in a.cases.split(','):
         caseout=pathlib.Path(a.out).resolve()/(a.tag+'-'+name)
         cmd=[sys.executable,str(repo/'q_turrets/game_qa/build_probe.py'),
@@ -58,7 +59,7 @@ def main():
             subprocess.run(pj,check=True,stdout=f,stderr=subprocess.STDOUT)
         manifest=json.loads((caseout/'manifest.json').read_text())
         (results/(a.tag+'-'+name+'-manifest.json')).write_text(json.dumps(manifest,indent=2))
-        subprocess.run([str(root/'runtime/wine-11.23-amd64-wow64/bin/wineserver'),'-k'],env=env,check=True)
+        subprocess.run([str(root/'runtime/wine-11.23-amd64-wow64/bin/wineserver'),'-k'],env=env)  # rc=1 is normal when no server remains
         target=game/'Maps/QA'/'q-agent2-series.w3x';shutil.copyfile(caseout/(name+'.w3x'),target)
         log=game/'Logs/Agent2'/(name+'.pld');log.parent.mkdir(parents=True,exist_ok=True)
         if log.exists():log.unlink()
