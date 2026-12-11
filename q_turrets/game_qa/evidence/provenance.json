@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-11",
+  "game": "Warcraft III TFT 1.26.0.6401",
+  "draft_commit": "9df8649bad72639e3f14642a686a131855f46c80",
+  "draft_sha256": "dbc75e2878d1b6da342ec23cc114244288445cf0f8cb7736737759bf526af34f",
+  "harness_r1": "9df8649bad72639e3f14642a686a131855f46c80",
+  "harness_r2": "8d65f4958255db1065c6946bb6e15989812c0bad",
+  "harness_z1": "ccb6180f619103fd2c9cbe8b2f2de6b4bd5cb2be",
+  "note": "r1 A completed before runner retry fixes. Original positive control used initial 13a8a49 harness. No game/map files included. PLD is captured text, not code to execute."
+}

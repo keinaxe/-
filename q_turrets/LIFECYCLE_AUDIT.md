@@ -1,5 +1,7 @@
 # Адресный аудит жизненного цикла огнемёта — rev6 (офлайн)
 
+**Дополнение: [реальная engine-серия](game_qa/ENGINE_REPORT.md).** RemoveUnit внутри проверенного callback НЕ сделал type/life мгновенно invalid: N1 и N2a продолжили текущий pulse; N2a сохранил refs до ручной очистки. N2b retire снял refs до неё. Модельные instant-invalid пути ниже — условные, а не подтверждённые engine-факты.
+
 **Основание:** [поручение 7617095061](https://github.com/keinaxe/-/issues/2#issuecomment-7617095061),
 [дополнение об игре](https://github.com/keinaxe/-/issues/2#issuecomment-7617124078).
 **Дата:** 2026-12-11. Опубликованная база — `bcacfbb09675f54797ed1117480083f9c4352d4f`;

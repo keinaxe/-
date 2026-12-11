@@ -1,0 +1,16 @@
+{
+  "case": "zeroSidesOn",
+  "mode": 3,
+  "count": 5,
+  "weapon": [
+    0,
+    1,
+    0
+  ],
+  "source_sha256": "f6fb1b594f1642b8318b199f92b9f367470ea279d3f94ca38542ffd7610dc0ad",
+  "draft_sha256": "dbc75e2878d1b6da342ec23cc114244288445cf0f8cb7736737759bf526af34f",
+  "full_jass_sha256": "f2442ae1a904840792ada843fd3a47fd4b594b258d37ee7d016835eb45a45708",
+  "units_sha256": "58b6e4a27d9d371491620cbc576ff53c7730e239ec813d6cfbfebb9ac3588361",
+  "qa_map_sha256": "314c473d4ef79df174b5e3db9e3e13b8b3ed3c83cad0fb3b88a1d399d06251b8",
+  "qa_map_bytes": 16083444
+}

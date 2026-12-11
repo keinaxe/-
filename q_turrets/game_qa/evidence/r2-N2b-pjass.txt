@@ -1,0 +1,4 @@
+Parse successful:     2418 lines: /home/user/work/jass126/common.j
+Parse successful:    10230 lines: /home/user/work/jass126/Blizzard.j
+Parse successful:    18869 lines: /home/user/.cache/agent2-q-probes/r2-N2b/war3map.j
+Parse successful:    31517 lines: <total>

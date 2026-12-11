@@ -1,0 +1,630 @@
+[
+  {
+    "file": "z1-zeroNegOff.pld",
+    "sha256": "cd8088d1ca3aa7f74296b6bcd24eb270268b941123d6d9c5de6ae6327405987f",
+    "normal_end": true,
+    "event_kinds": {
+      "BEGIN": 1,
+      "HERO": 1,
+      "TARGET": 5,
+      "TURRET": 1,
+      "ORDER": 1,
+      "ISSUE": 1,
+      "ATTACK": 8,
+      "DMG": 8,
+      "BEFORE_CLEAN": 1,
+      "TARGET_END": 5,
+      "AFTER_CLEAN": 1,
+      "END": 1
+    },
+    "orders": [
+      {
+        "accepted": "true"
+      }
+    ],
+    "attacks": 8,
+    "damage_events": 8,
+    "positive": 0,
+    "zero": 8,
+    "negative": 0,
+    "call_attempts": 0,
+    "call_returns": 0,
+    "in_call_events": 0,
+    "outside_call_events": 8,
+    "in_call_values": {},
+    "outside_call_values": {
+      "0.000": 8
+    },
+    "in_call_events_per_attempt": [],
+    "foreign_source_events": 0,
+    "ages": [],
+    "pulse_end": [],
+    "before_clean": [
+      {
+        "events": "8",
+        "positive": "0",
+        "zero": "8",
+        "attacks": "8",
+        "calls": "0",
+        "leftover": "0",
+        "pulseRef": "true",
+        "lifeRef": "true",
+        "heroSlot": "true",
+        "heroSlotSaved": "true"
+      }
+    ],
+    "after_clean": [
+      {
+        "leftover": "0",
+        "pulseRef": "false",
+        "lifeRef": "false"
+      }
+    ],
+    "targets_end": [
+      {
+        "label": "1",
+        "hp": "5000.000",
+        "x": "1300.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "2",
+        "hp": "5000.000",
+        "x": "1302.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "3",
+        "hp": "5000.000",
+        "x": "1304.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "4",
+        "hp": "5000.000",
+        "x": "1306.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "5",
+        "hp": "5000.000",
+        "x": "1308.000",
+        "y": "2400.000"
+      }
+    ],
+    "mutations": [],
+    "snapshot_foreign_labels": 0
+  },
+  {
+    "file": "z1-zeroNegOn.pld",
+    "sha256": "dd7ced6a9908063c27b75043249e2f50e59a265614915e4e8d35e5efb08934cb",
+    "normal_end": true,
+    "event_kinds": {
+      "BEGIN": 1,
+      "HERO": 1,
+      "TARGET": 5,
+      "TURRET": 1,
+      "ORDER": 1,
+      "ISSUE": 1,
+      "ATTACK": 8,
+      "DMG": 48,
+      "PULSE_AGE": 8,
+      "SLOT": 40,
+      "CALL_BEGIN": 40,
+      "CALL_END": 40,
+      "PULSE_END": 8,
+      "BEFORE_CLEAN": 1,
+      "TARGET_END": 5,
+      "AFTER_CLEAN": 1,
+      "END": 1
+    },
+    "orders": [
+      {
+        "accepted": "true"
+      }
+    ],
+    "attacks": 8,
+    "damage_events": 48,
+    "positive": 40,
+    "zero": 8,
+    "negative": 0,
+    "call_attempts": 40,
+    "call_returns": 40,
+    "in_call_events": 40,
+    "outside_call_events": 8,
+    "in_call_values": {
+      "57.500": 40
+    },
+    "outside_call_values": {
+      "0.000": 8
+    },
+    "in_call_events_per_attempt": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "foreign_source_events": 0,
+    "ages": [
+      0.9,
+      0.9,
+      0.9,
+      0.9,
+      0.9,
+      0.9,
+      0.9,
+      0.9
+    ],
+    "pulse_end": [
+      {
+        "pc": "1",
+        "saved": "5",
+        "calls": "5",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "0"
+      },
+      {
+        "pc": "2",
+        "saved": "5",
+        "calls": "5",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "0"
+      },
+      {
+        "pc": "3",
+        "saved": "5",
+        "calls": "5",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "0"
+      },
+      {
+        "pc": "4",
+        "saved": "5",
+        "calls": "5",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "0"
+      },
+      {
+        "pc": "5",
+        "saved": "5",
+        "calls": "5",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "0"
+      },
+      {
+        "pc": "6",
+        "saved": "5",
+        "calls": "5",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "0"
+      },
+      {
+        "pc": "7",
+        "saved": "5",
+        "calls": "5",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "0"
+      },
+      {
+        "pc": "8",
+        "saved": "5",
+        "calls": "5",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "0"
+      }
+    ],
+    "before_clean": [
+      {
+        "events": "48",
+        "positive": "40",
+        "zero": "8",
+        "attacks": "8",
+        "calls": "40",
+        "leftover": "0",
+        "pulseRef": "true",
+        "lifeRef": "true",
+        "heroSlot": "true",
+        "heroSlotSaved": "true"
+      }
+    ],
+    "after_clean": [
+      {
+        "leftover": "0",
+        "pulseRef": "false",
+        "lifeRef": "false"
+      }
+    ],
+    "targets_end": [
+      {
+        "label": "1",
+        "hp": "4540.000",
+        "x": "1300.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "2",
+        "hp": "4540.000",
+        "x": "1302.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "3",
+        "hp": "4540.000",
+        "x": "1304.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "4",
+        "hp": "4540.000",
+        "x": "1306.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "5",
+        "hp": "4540.000",
+        "x": "1308.000",
+        "y": "2400.000"
+      }
+    ],
+    "mutations": [],
+    "snapshot_foreign_labels": 0
+  },
+  {
+    "file": "z1-zeroSidesOff.pld",
+    "sha256": "2bdc9bad350f448f55d33ef415c6ecc338bee12bc1b3f3da4c6d53da56d3cb5d",
+    "normal_end": true,
+    "event_kinds": {
+      "BEGIN": 1,
+      "HERO": 1,
+      "TARGET": 5,
+      "TURRET": 1,
+      "ORDER": 1,
+      "ISSUE": 1,
+      "ATTACK": 8,
+      "DMG": 8,
+      "BEFORE_CLEAN": 1,
+      "TARGET_END": 5,
+      "AFTER_CLEAN": 1,
+      "END": 1
+    },
+    "orders": [
+      {
+        "accepted": "true"
+      }
+    ],
+    "attacks": 8,
+    "damage_events": 8,
+    "positive": 8,
+    "zero": 0,
+    "negative": 0,
+    "call_attempts": 0,
+    "call_returns": 0,
+    "in_call_events": 0,
+    "outside_call_events": 8,
+    "in_call_values": {},
+    "outside_call_values": {
+      "1.000": 8
+    },
+    "in_call_events_per_attempt": [],
+    "foreign_source_events": 0,
+    "ages": [],
+    "pulse_end": [],
+    "before_clean": [
+      {
+        "events": "8",
+        "positive": "8",
+        "zero": "0",
+        "attacks": "8",
+        "calls": "0",
+        "leftover": "0",
+        "pulseRef": "true",
+        "lifeRef": "true",
+        "heroSlot": "true",
+        "heroSlotSaved": "true"
+      }
+    ],
+    "after_clean": [
+      {
+        "leftover": "0",
+        "pulseRef": "false",
+        "lifeRef": "false"
+      }
+    ],
+    "targets_end": [
+      {
+        "label": "1",
+        "hp": "4992.000",
+        "x": "1300.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "2",
+        "hp": "5000.000",
+        "x": "1302.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "3",
+        "hp": "5000.000",
+        "x": "1304.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "4",
+        "hp": "5000.000",
+        "x": "1306.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "5",
+        "hp": "5000.000",
+        "x": "1308.000",
+        "y": "2400.000"
+      }
+    ],
+    "mutations": [],
+    "snapshot_foreign_labels": 0
+  },
+  {
+    "file": "z1-zeroSidesOn.pld",
+    "sha256": "586aaefaed25148f1be5ea2be63144b8b1efec0c4bcf49b240ab196a5bee12ed",
+    "normal_end": true,
+    "event_kinds": {
+      "BEGIN": 1,
+      "HERO": 1,
+      "TARGET": 5,
+      "TURRET": 1,
+      "ORDER": 1,
+      "ISSUE": 1,
+      "ATTACK": 8,
+      "DMG": 48,
+      "PULSE_AGE": 8,
+      "SLOT": 40,
+      "CALL_BEGIN": 40,
+      "CALL_END": 40,
+      "PULSE_END": 8,
+      "BEFORE_CLEAN": 1,
+      "TARGET_END": 5,
+      "AFTER_CLEAN": 1,
+      "END": 1
+    },
+    "orders": [
+      {
+        "accepted": "true"
+      }
+    ],
+    "attacks": 8,
+    "damage_events": 48,
+    "positive": 48,
+    "zero": 0,
+    "negative": 0,
+    "call_attempts": 40,
+    "call_returns": 40,
+    "in_call_events": 40,
+    "outside_call_events": 8,
+    "in_call_values": {
+      "57.500": 40
+    },
+    "outside_call_values": {
+      "1.000": 8
+    },
+    "in_call_events_per_attempt": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "foreign_source_events": 0,
+    "ages": [
+      0.9,
+      0.9,
+      0.9,
+      0.9,
+      0.9,
+      0.9,
+      0.9,
+      0.9
+    ],
+    "pulse_end": [
+      {
+        "pc": "1",
+        "saved": "5",
+        "calls": "5",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "0"
+      },
+      {
+        "pc": "2",
+        "saved": "5",
+        "calls": "5",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "0"
+      },
+      {
+        "pc": "3",
+        "saved": "5",
+        "calls": "5",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "0"
+      },
+      {
+        "pc": "4",
+        "saved": "5",
+        "calls": "5",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "0"
+      },
+      {
+        "pc": "5",
+        "saved": "5",
+        "calls": "5",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "0"
+      },
+      {
+        "pc": "6",
+        "saved": "5",
+        "calls": "5",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "0"
+      },
+      {
+        "pc": "7",
+        "saved": "5",
+        "calls": "5",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "0"
+      },
+      {
+        "pc": "8",
+        "saved": "5",
+        "calls": "5",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "0"
+      }
+    ],
+    "before_clean": [
+      {
+        "events": "48",
+        "positive": "48",
+        "zero": "0",
+        "attacks": "8",
+        "calls": "40",
+        "leftover": "0",
+        "pulseRef": "true",
+        "lifeRef": "true",
+        "heroSlot": "true",
+        "heroSlotSaved": "true"
+      }
+    ],
+    "after_clean": [
+      {
+        "leftover": "0",
+        "pulseRef": "false",
+        "lifeRef": "false"
+      }
+    ],
+    "targets_end": [
+      {
+        "label": "1",
+        "hp": "4532.000",
+        "x": "1300.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "2",
+        "hp": "4540.000",
+        "x": "1302.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "3",
+        "hp": "4540.000",
+        "x": "1304.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "4",
+        "hp": "4540.000",
+        "x": "1306.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "5",
+        "hp": "4540.000",
+        "x": "1308.000",
+        "y": "2400.000"
+      }
+    ],
+    "mutations": [],
+    "snapshot_foreign_labels": 0
+  }
+]
