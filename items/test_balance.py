@@ -415,6 +415,77 @@ class TestTooltipMatchesModel(unittest.TestCase):
                 self.assertGreaterEqual(TX.craft_cost(rid), scrolls, rid)
 
 
+class TestTeamEconomy(unittest.TestCase):
+    """Ревизия основного агента 13:14Z: личные доходы vs командный фонд.
+
+    Раньше `expected_total` складывал 100 за волну как личную награду и его
+    делили на число игроков — это давало абсурд (3 264 меньше 4 900
+    гарантированных бонусов одному игроку).
+    """
+
+    def _econ(self):
+        import sys as _sys
+        _sys.path.insert(0, os.path.join(HERE, 'tools'))
+        import economy as E
+        return E
+
+    def test_personal_sum_equals_team(self):
+        """Сумма личных доходов при равном делении == командный фонд."""
+        E = self._econ()
+        for humans in (1, 2, 4, 8):
+            r = E.check_consistency(humans)
+            self.assertTrue(r['ok'], '%d игроков: %r' % (humans, r))
+
+    def test_lower_bound_bonuses(self):
+        """Гарантированные бонусы: 100 за волну каждому + 50 за казначея каждому."""
+        E = self._econ()
+        lb = E.lower_bound_bonuses(8)
+        self.assertEqual(lb['clear'], 100 * 49 * 8)      # 50-я волна без бонуса
+        self.assertGreater(lb['treasure'], 0)
+        self.assertEqual(lb['total'], lb['clear'] + lb['treasure'])
+
+    def test_personal_never_below_bonuses(self):
+        """Личный доход одного игрока не может быть меньше его гарантированных бонусов."""
+        E = self._econ()
+        one = E.personal_total(50, 8, 1.0 / 8)
+        lb_one = E.lower_bound_bonuses(8)['total'] / 8
+        self.assertGreaterEqual(one, lb_one,
+                                'личный %f < бонусы %f' % (one, lb_one))
+
+    def test_team_grows_with_players(self):
+        """Командный фонд растёт с числом игроков (больше мобов и бонусов)."""
+        E = self._econ()
+        vals = [E.team_total(50, h) for h in (1, 2, 4, 8)]
+        self.assertEqual(vals, sorted(vals))
+        self.assertGreater(vals[-1], vals[0] * 3)
+
+    def test_treasure_chance_independent_of_kill_share(self):
+        """Вероятность появления казначея не зависит от доли убийств героя."""
+        E = self._econ()
+        a = E.personal_income(3, 8, 1.0)['treasure']
+        b = E.personal_income(3, 8, 0.1)['treasure']
+        self.assertEqual(a, b)
+
+    def test_tool_has_entry_point(self):
+        """Регрессия: точка входа tools/economy.py не должна теряться."""
+        path = os.path.join(HERE, 'tools', 'economy.py')
+        with open(path, encoding='utf-8') as f:
+            code = f.read()
+        self.assertIn("if __name__ == '__main__':", code)
+        import subprocess as _sp
+        r = _sp.run([os.sys.executable, path, '--players8'],
+                    capture_output=True, text=True, timeout=120)
+        self.assertEqual(r.returncode, 0)
+        self.assertIn('команда', r.stdout)
+        self.assertIn('сверка', r.stdout)
+
+    def test_treasure_not_on_multiples_of_five(self):
+        E = self._econ()
+        for w in (5, 10, 15, 50):
+            self.assertEqual(E.treasure_spawn(w), 0.0, w)
+        self.assertAlmostEqual(E.treasure_spawn(3), 0.2)
+
+
 class TestImportHasNoSideEffects(unittest.TestCase):
     """Ревью: импорт apply_balance не должен запускать сборку."""
 

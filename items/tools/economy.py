@@ -90,25 +90,36 @@ def main(argv):
             print('  ранг %d, trait %d: %2d типов' % (rank, trait, len(codes)))
 
     if '--players8' in argv:
-        print('8 игроков: чувствительность к доле убийств')
-        print('%6s %10s %11s %10s' % ('доля', 'доход', 'на игрока', 'R002 с волны'))
         import texts as TX
         need = TX.craft_cost('R002')
-        for share in (1.0, 0.8, 0.6, 0.4):
-            rows_, tot = expected_total(50, 8, share)
+        print('8 игроков: личный доход одного против командного фонда')
+        print('%8s %14s %14s' % ('игроков', 'личный', 'команда'))
+        for h in (1, 2, 4, 8):
+            print('%8d %14.0f %14.0f'
+                  % (h, personal_total(50, h, 1.0 / h), team_total(50, h)))
+        print()
+        lb = lower_bound_bonuses(8)
+        print('нижняя граница на команду: %.0f (на игрока %.0f)'
+              % (lb['total'], lb['total'] / 8))
+        print()
+        print('сценарии 8 игроков:')
+        for label, share in (('равное деление', 1.0 / 8), ('все одному', 1.0)):
+            one = personal_total(50, 8, share)
+            print('  %-14s личный %9.0f' % (label, one))
+        print()
+        print('R002 (%.0f) с волны по личному доходу:' % need)
+        for label, share in (('равное деление', 1.0 / 8), ('все одному', 1.0)):
             c = 0
             w = None
-            for r in rows_:
-                c += r['total']
+            for i in range(1, 51):
+                c += personal_income(i, 8, share)['personal']
                 if c >= need:
-                    w = r['wave']
+                    w = i
                     break
-            print('%5d%% %10.0f %11.0f %10s' % (share * 100, tot, tot / 8, w))
+            print('  %-14s с волны %s' % (label, w))
+        r = check_consistency(8)
         print()
-        print('распределение при 8 игроках:')
-        for label, share in (('все убийства одному', 1.0), ('делятся поровну', 1.0 / 8)):
-            rows_, tot = expected_total(50, 8, share)
-            print('  %-22s доход %8.0f, на игрока %8.0f' % (label, tot, tot / 8))
+        print('сверка (личные x8 == команда):', r['ok'])
         return 0
 
     if '--players' in argv:
@@ -301,45 +312,80 @@ def markup_table():
     return out
 
 def treasure_spawn(w):
-    """Вероятность появления казначея: CD_CreateTreasure.
-
-    20%, и только на волнах 1..50, НЕ кратных 5.
-    """
+    """Вероятность появления казначея: CD_CreateTreasure. 20%, волны 1-50 не кратные 5."""
     if w < 1 or w > 50 or w % 5 == 0:
         return 0.0
     return 0.20
 
 
-def expected_wave_income(w, humans=1, kill_share=1.0):
-    """Ожидаемый доход волны с учётом вероятностей.
+def personal_income(w, humans=1, kill_share=1.0):
+    """ЛИЧНЫЙ доход ОДНОГО игрока за волну.
 
-    - награда за моба идёт ТОЛЬКО убийце: kill_share — доля убийств герою;
-    - казначей появляется с 20% и даёт 50 каждому ТОЛЬКО если убит им;
-    - элит: 1 + (w-1)/15, каждая заменяет обычного;
-    - trait==4 (1 из 5 особых) даёт +25% — учитываем средним.
+    kill_share — доля убийств, доставшихся ЭТОМУ игроку (награда за моба
+    идёт только убийце). Бонус 100 за волну и 50 за казначея выдаются
+    КАЖДОМУ игроку и не делятся.
     """
     n = wave_creatures(w, humans)
     e = min(wave_elites(w), n)
     base = bounties(w)
     elite = bounties(w, 2)
     normal = max(0, n - e)
-    mob = (normal * base + e * elite)
-    # средняя надбавка trait==4: ~1/5 особых, +25%
-    mob *= (1 + 0.25 / 5.0)
-    mob *= kill_share
-    t = 50.0 * treasure_spawn(w) * kill_share
+    mob = (normal * base + e * elite) * (1 + 0.25 / 5.0) * kill_share
     clear = 0 if w == 50 else 100
+    treasure = 50.0 * treasure_spawn(w)
     return {'wave': w, 'creatures': n, 'elites': e,
-            'mob': mob, 'treasure': t, 'clear': clear,
-            'total': mob + t + clear,
-            'treasure_chance': treasure_spawn(w)}
+            'mob': mob, 'clear': clear, 'treasure': treasure,
+            'personal': mob + clear + treasure}
 
 
-def expected_total(waves=50, humans=1, kill_share=1.0):
-    rows = [expected_wave_income(w, humans, kill_share) for w in range(1, waves + 1)]
-    return rows, sum(r['total'] for r in rows)
+def team_income(w, humans=1):
+    """КОМАНДНЫЙ доход за волну: сумма по всем игрокам.
+
+    Мобы уходят только убийце (сумма от распределения не зависит),
+    бонусы 100 и 50 выдаются каждому, поэтому умножаются на число игроков.
+    """
+    n = wave_creatures(w, humans)
+    e = min(wave_elites(w), n)
+    base = bounties(w)
+    elite = bounties(w, 2)
+    normal = max(0, n - e)
+    mob_total = (normal * base + e * elite) * (1 + 0.25 / 5.0)
+    clear_each = 0 if w == 50 else 100
+    treasure_each = 50.0 * treasure_spawn(w)
+    return {'wave': w, 'mob_total': mob_total,
+            'clear_total': clear_each * humans,
+            'treasure_total': treasure_each * humans,
+            'total': mob_total + clear_each * humans + treasure_each * humans}
+
+
+def personal_total(waves=50, humans=1, kill_share=1.0):
+    return sum(personal_income(w, humans, kill_share)['personal']
+               for w in range(1, waves + 1))
+
+
+def team_total(waves=50, humans=1):
+    return sum(team_income(w, humans)['total'] for w in range(1, waves + 1))
+
+
+def check_consistency(humans=8, waves=50):
+    """Сверка: personal_total даёт ОДНОГО игрока, team_total — всех.
+
+    Значит personal_total * humans должно равняться team_total
+    при равном делении убийств (kill_share = 1/humans).
+    """
+    one = personal_total(waves, humans, 1.0 / humans)
+    team = team_total(waves, humans)
+    return {'personal_one': one, 'personal_all': one * humans,
+            'team': team, 'diff': one * humans - team,
+            'ok': abs(one * humans - team) < 1e-6}
+
+
+def lower_bound_bonuses(humans=8, waves=50):
+    """Нижняя граница: только гарантированные бонусы, без мобов вовсе."""
+    clear = 100 * (waves - 1) * humans          # 50-я волна без бонуса
+    treasure = 50.0 * sum(treasure_spawn(w) for w in range(1, waves + 1)) * humans
+    return {'clear': clear, 'treasure': treasure, 'total': clear + treasure}
 
 
 if __name__ == '__main__':
     sys.exit(main(sys.argv))
-
