@@ -161,10 +161,9 @@ class MpqReader:
             if data[:1] in (b'\x02', b'\x00') and need:
                 return _decompress(data, fsize)[:fsize]
             return data[:fsize]
-        # многосекторный файл: таблица смещений секторов
+        # Не SINGLE_UNIT => таблица смещений секторов присутствует ВСЕГДА,
+        # даже когда сектор всего один (иначе первые 8 байт блока съедаются).
         nsec = (fsize + SECTOR_SIZE - 1) // SECTOR_SIZE
-        if nsec == 1:
-            return _decompress(data, fsize)[:fsize]
         table = list(struct.unpack_from('<%dI' % (nsec + 1), data, 0))
         out = bytearray()
         for i in range(nsec):
@@ -248,15 +247,18 @@ class MpqWriter:
                 flags = MPQ_FILE_EXISTS
                 csize = len(data)
             else:
-                flags = MPQ_FILE_EXISTS | MPQ_FILE_COMPRESS | MPQ_FILE_SINGLE_UNIT
-                payload = b'\x02' + zlib.compress(data, 9)
-                if len(payload) < len(data):
+                # Всегда многосекторная раскладка С таблицей смещений — как в
+                # оригинальных картах WC3. Флаг SINGLE_UNIT ставить нельзя:
+                # с ним игра ожидает отсутствие таблицы, и загрузка падает
+                # ("Not enough memory", SFile.cpp:898).
+                payload = _compress_sectors(data)
+                if payload is not None and len(payload) < len(data):
                     out += payload
-                    flags = MPQ_FILE_COMPRESS | MPQ_FILE_SINGLE_UNIT | MPQ_FILE_EXISTS
+                    flags = MPQ_FILE_EXISTS | MPQ_FILE_COMPRESS
                     csize = len(payload)
                 else:
                     out += data
-                    flags = MPQ_FILE_EXISTS | MPQ_FILE_SINGLE_UNIT
+                    flags = MPQ_FILE_EXISTS
                     csize = len(data)
             blocks.append((off, csize, len(data), flags))
         # выравнивание до 512
@@ -295,16 +297,26 @@ class MpqWriter:
 
 
 def _compress_sectors(data):
-    """Раскладка сжатого файла по секторам 4096. None — сжимать невыгодно."""
+    """Раскладка сжатого файла по секторам 4096 с таблицей смещений.
+
+    Возвращает None, если сжатие невыгодно. Внутри сектора:
+    mask 0x02 = zlib; mask 0x00 = сектор хранится как есть (без сжатия).
+    """
+    if not data:
+        return None
     nsec = (len(data) + SECTOR_SIZE - 1) // SECTOR_SIZE
-    if nsec <= 1:
-        payload = b'\x02' + zlib.compress(data, 9)
-        return payload if len(payload) < len(data) else None
     parts = []
+    gained = 0
     for i in range(nsec):
         chunk = data[i * SECTOR_SIZE:(i + 1) * SECTOR_SIZE]
-        parts.append(b'\x02' + zlib.compress(chunk, 9))
-    # таблица смещений секторов (включая конец)
+        packed = zlib.compress(chunk, 9)
+        if len(packed) + 1 < len(chunk):
+            parts.append(b'\x02' + packed)
+            gained += len(chunk) - len(packed) - 1
+        else:
+            parts.append(b'\x00' + chunk)
+    if gained <= (nsec + 1) * 4:          # таблица смещений съедает выигрыш
+        return None
     table_size = (nsec + 1) * 4
     offs, pos = [], table_size
     for part in parts:

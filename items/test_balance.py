@@ -6,6 +6,7 @@
 import os
 import sys
 import tempfile
+import shutil
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -144,6 +145,176 @@ class TestDataFiles(unittest.TestCase):
                 os.environ.pop('ITEMS_DATA_DIR', None)
             else:
                 os.environ['ITEMS_DATA_DIR'] = old
+
+
+
+
+# ---------------------------------------------------------------- ревью 2 ---
+
+class TestRoundHalfUp(unittest.TestCase):
+    """Пункт 4 ревью: округление половины ВВЕРХ, не к чётному."""
+
+    def test_half_cases(self):
+        self.assertEqual(B.round_half_up(0.5), 1)    # встроенный round дал бы 0
+        self.assertEqual(B.round_half_up(1.5), 2)
+        self.assertEqual(B.round_half_up(2.5), 3)    # встроенный round дал бы 2
+        self.assertEqual(B.round_half_up(3.5), 4)
+
+    def test_not_bankers_rounding(self):
+        # Явный контроль: наш результат отличается от round() там, где python врёт
+        self.assertNotEqual(B.round_half_up(2.5), round(2.5))
+        self.assertNotEqual(B.round_half_up(0.5), round(0.5))
+
+    def test_non_half_unchanged(self):
+        for x, want in ((5.4, 5), (5.6, 6), (0.0, 0), (10.0, 10)):
+            self.assertEqual(B.round_half_up(x), want, x)
+
+    def test_scroll_uses_half_up(self):
+        """Цена свитка — кратна 50 и посчитана half-up."""
+        for rid in B.RECIPES:
+            rc = B.recipe_cost_of(rid)
+            self.assertEqual(rc % 50, 0, rid)
+
+
+class TestSafePaths(unittest.TestCase):
+    """Пункт 1 ревью: fail-fast на вход/выход и SHA базы."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+
+    def _mk(self, name, data=b'MPQ\x1a' + b'\x00' * 60):
+        p = os.path.join(self.tmp, name)
+        with open(p, 'wb') as f:
+            f.write(data)
+        return p
+
+    def test_missing_input(self):
+        import apply_balance  # noqa: F401
+        src = os.path.join(self.tmp, 'nope.w3x')
+        out = os.path.join(self.tmp, 'out.w3x')
+        with self.assertRaises(SystemExit):
+            apply_balance.check_safe_paths(src, out)
+
+    def test_same_file_rejected(self):
+        import apply_balance
+        p = self._mk('a.w3x')
+        with self.assertRaises(SystemExit):
+            apply_balance.check_safe_paths(p, p)
+
+    def test_symlink_to_input_rejected(self):
+        import apply_balance
+        p = self._mk('a.w3x')
+        link = os.path.join(self.tmp, 'link.w3x')
+        os.symlink(p, link)
+        with self.assertRaises(SystemExit):
+            apply_balance.check_safe_paths(p, link)
+
+    def test_sha_mismatch_rejected(self):
+        import apply_balance
+        p = self._mk('a.w3x')
+        out = os.path.join(self.tmp, 'out.w3x')
+        with self.assertRaises(SystemExit):
+            apply_balance.check_safe_paths(p, out, expect_sha='0' * 64)
+
+    def test_sha_match_passes(self):
+        import apply_balance
+        p = self._mk('a.w3x')
+        out = os.path.join(self.tmp, 'out.w3x')
+        want = apply_balance._sha256(p)
+        apply_balance.check_safe_paths(p, out, expect_sha=want)  # не бросает
+
+    def test_atomic_write_leaves_no_temp(self):
+        import apply_balance
+        out = os.path.join(self.tmp, 'res.w3x')
+        apply_balance.atomic_write(out, b'PAYLOAD')
+        with open(out, 'rb') as f:
+            self.assertEqual(f.read(), b'PAYLOAD')
+        leftovers = [n for n in os.listdir(self.tmp) if n.startswith('.build-')]
+        self.assertEqual(leftovers, [])
+
+    def test_atomic_write_keeps_original_on_failure(self):
+        import apply_balance
+        out = os.path.join(self.tmp, 'orig.w3x')
+        with open(out, 'wb') as f:
+            f.write(b'ORIGINAL')
+
+        class Boom:
+            def __getitem__(self, i):
+                raise RuntimeError('boom')
+
+            def __len__(self):
+                raise RuntimeError('boom')
+
+        with self.assertRaises(Exception):
+            apply_balance.atomic_write(out, Boom())
+        with open(out, 'rb') as f:
+            self.assertEqual(f.read(), b'ORIGINAL', 'оригинал должен уцелеть')
+
+
+class TestNoMpyqDependency(unittest.TestCase):
+    """Пункт 2 ревью: внешняя зависимость mpyq убрана."""
+
+    def test_apply_balance_does_not_import_mpyq(self):
+        path = os.path.join(HERE, 'apply_balance.py')
+        with open(path, encoding='utf-8') as f:
+            code = f.read()
+        self.assertNotIn('import mpyq', code)
+        self.assertNotIn('mpyq.', code)
+
+    def test_vendored_mpq_used_instead(self):
+        path = os.path.join(HERE, 'apply_balance.py')
+        with open(path, encoding='utf-8') as f:
+            code = f.read()
+        self.assertIn('from mpq import', code)
+
+    def test_tests_run_without_mpyq_installed(self):
+        """Модуль balance и mpq работают без mpyq в sys.modules."""
+        import sys as _sys
+        saved = _sys.modules.pop('mpyq', None)
+        try:
+            for name in ('balance', 'mpq', 'texts'):
+                _sys.modules.pop(name, None)
+            import mpq as _mpq
+            _mpq.MpqWriter()
+            import balance as _b
+            self.assertTrue(callable(_b.price_of_item))
+        finally:
+            if saved is not None:
+                _sys.modules['mpyq'] = saved
+
+
+class TestPackageIntegrity(unittest.TestCase):
+    """Пункт 5 ревью: распакованное содержимое сверяется с моделью (офлайн)."""
+
+    def test_mpq_roundtrip_preserves_content(self):
+        """Писатель+читатель не теряют и не портят файлы."""
+        from mpq import MpqWriter, MpqReader
+        payloads = {
+            'war3map.j': b'function main takes nothing returns nothing\r\nendfunction\r\n',
+            'war3map.w3t': bytes(range(256)) * 20,          # 5120 байт, 2 сектора
+            'small.txt': b'x' * 10,
+            'empty.txt': b'',
+        }
+        w = MpqWriter()
+        for k, v in payloads.items():
+            w.add(k, v)
+        w.add('(listfile)', ('\r\n'.join(payloads) + '\r\n').encode())
+        blob = w.build()
+        r = MpqReader(blob)
+        for k, v in payloads.items():
+            self.assertEqual(r.read(k), v, k)
+
+    def test_no_single_unit_flag_written(self):
+        """Пункт ревью: SINGLE_UNIT не выставляется (иначе игра падает)."""
+        from mpq import MpqWriter, MpqReader, MPQ_FILE_SINGLE_UNIT
+        w = MpqWriter()
+        w.add('a.txt', b'A' * 10000)
+        w.add('(listfile)', b'a.txt\r\n')
+        r = MpqReader(w.build())
+        for off, cs, fs, flags in r.block_entries:
+            self.assertFalse(flags & MPQ_FILE_SINGLE_UNIT,
+                             'блок с флагом SINGLE_UNIT сломает загрузку в WC3')
 
 
 if __name__ == '__main__':

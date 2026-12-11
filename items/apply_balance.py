@@ -9,21 +9,86 @@
   5. war3map.j: новые пары компонентов в ITM_Recipes.
 """
 import sys, os, json, struct, re
+import hashlib, tempfile, shutil
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(HERE))   # mpq.py рядом или на уровень выше
 import balance as B
-import mpyq
 from mpq import MpqWriter, MpqReader
 
 SRC = B.BASE_MAP or os.environ.get('ITEMS_BASE_MAP', '/home/user/Castle Defense v 1.7.w3x')
 OUT = B.OUT_MAP or os.environ.get('ITEMS_OUT_MAP', os.path.join(HERE, 'v17_balanced.w3x'))
 
-a = mpyq.MPQArchive(SRC, listfile=False)
+# Ожидаемый SHA-256 базы (переопределяется переменной окружения ITEMS_EXPECT_SHA).
+EXPECT_SHA = os.environ.get('ITEMS_EXPECT_SHA',
+                            '3329dc37a8ae3a9cbb3810241411db9e5e8eab0fb09a63e02f4f1b68a4ae7b14')
+
+
+def _sha256(path):
+    h = hashlib.sha256()
+    with open(path, 'rb') as f:
+        for chunk in iter(lambda: f.read(1 << 20), b''):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _same_file(a, b):
+    """True, если пути указывают на один и тот же файл (включая symlink/hardlink)."""
+    try:
+        if os.path.exists(a) and os.path.exists(b):
+            return os.path.samefile(a, b)
+    except OSError:
+        pass
+    return os.path.realpath(a) == os.path.realpath(b)
+
+
+def check_safe_paths(src, out, expect_sha=None):
+    """Fail-fast: вход существует, выход не совпадает со входом, SHA базы совпадает.
+
+    Ничего не пишет. Бросает SystemExit с понятным сообщением.
+    """
+    if not os.path.isfile(src):
+        raise SystemExit('ОШИБКА: исходная карта не найдена: %s' % src)
+    if _same_file(src, out):
+        raise SystemExit(
+            'ОШИБКА: вход и выход указывают на один файл (%s). '
+            'Сборщик не должен перезаписывать оригинал.' % os.path.realpath(src))
+    if expect_sha:
+        got = _sha256(src)
+        if got != expect_sha:
+            raise SystemExit(
+                'ОШИБКА: SHA-256 базы не совпадает.\n'
+                '  ожидалось: %s\n  получено:  %s\n'
+                'Если база намеренно другая, задайте ITEMS_EXPECT_SHA=%s'
+                % (expect_sha, got, got))
+
+
+def atomic_write(path, data):
+    """Атомарная запись: временный файл в том же каталоге + os.replace."""
+    d = os.path.dirname(os.path.abspath(path)) or '.'
+    fd, tmp = tempfile.mkstemp(dir=d, prefix='.build-', suffix='.w3x')
+    try:
+        with os.fdopen(fd, 'wb') as f:
+            f.write(data)
+        os.replace(tmp, path)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
+
+
+check_safe_paths(SRC, OUT, EXPECT_SHA)
+assert SRC.split('/')[-1] != OUT.split('/')[-1] or not _same_file(SRC, OUT)
+
+_a_raw = open(SRC, 'rb').read()
+_a_off = 512 if _a_raw[:4] == b'HM3W' else 0
+a = MpqReader(_a_raw[_a_off:])
 RAW = {}
 for n in ['war3map.w3t', 'war3map.w3u', 'war3map.w3a', 'war3map.wts', 'war3map.w3i',
           'war3map.wtg', 'war3map.wct', 'war3map.j']:
-    RAW[n] = a.read_file(n)
+    RAW[n] = a.read(n)
 
 WTS = RAW['war3map.wts'].decode('utf-8', errors='surrogateescape')
 STR = {}
@@ -261,14 +326,15 @@ def lvl(i, seen=()):
 
 # Цены: считаем РЕКУРСИВНО от обновлённых компонентов.
 # base — себестоимость из фактических (рекурсивных) цен компонентов.
-# Округление свитка: до 50 вниз/вверх по арифметике (round half up).
+# Округление свитка: до 50 вверх на ровно половине (mathematical half-up,
+# НЕ встроенный round() — он округляет к чётному: round(2.5)==2).
 RECIPE_COST = {}
 PRICE_NEW = {}
 for rid, (res, comps, bonus, eff) in B.RECIPES.items():
     L = B.depth_level(rid)
     base = sum(B.price_of_item(c) for c in comps)
     k = {1: 0.25, 2: 0.15, 3: 0.10}[L]
-    rc = int(round(base * k / 50.0)) * 50
+    rc = B.round_half_up(base * k / 50.0) * 50
     RECIPE_COST[rid] = rc
     PRICE_NEW[res] = base + rc
     set_mod(itm[rid], 'igol', rc)
@@ -407,7 +473,7 @@ w = MpqWriter()
 for n, d in RAW.items():
     w.add(n, d)
 # остальные файлы карты — по именам (в карте есть listfile)
-names = [x for x in a.read_file('(listfile)').decode('latin1').split('\r\n') if x]
+names = [x for x in a.read('(listfile)').decode('latin1').split('\r\n') if x]
 # сам (listfile) в списке отсутствует — добавляем, иначе он не попадёт в хеш-таблицу
 lf_text = '\r\n'.join(names) + '\r\n'
 if '(listfile)' not in RAW:
@@ -433,5 +499,5 @@ for name in names:
         skipped.append(name)
 print('скопировано как есть:', cnt, '| сырыми блоками:', raw_copy)
 out = w.build()
-open(OUT, 'wb').write(out)
+atomic_write(OUT, out)
 print('собрано:', OUT, len(out))

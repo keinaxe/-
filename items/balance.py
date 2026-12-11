@@ -23,6 +23,17 @@
 """
 import json, os, re, sys
 
+def round_half_up(x):
+    """Округление половины ВВЕРХ (не к чётному, как встроенный round).
+
+    round(0.5) == 0, round(1.5) == 2, round(2.5) == 2 — это round-half-even.
+    Для цен нужен математический half-up: 0.5 -> 1, 2.5 -> 3, -0.5 -> 0.
+    """
+    from decimal import Decimal, ROUND_HALF_UP
+    return int(Decimal(str(x)).quantize(Decimal('1'), rounding=ROUND_HALF_UP))
+
+
+
 # --- пути: можно переопределить переменными окружения ----------------------
 DATA = os.environ.get('ITEMS_DATA_DIR', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data'))
 BASE_MAP = os.environ.get('ITEMS_BASE_MAP')      # путь к исходной карте
@@ -239,7 +250,7 @@ def recipe_cost_of(rid):
     res, comps, bonus, _eff = RECIPES[rid]
     base = sum(price_of_item(c) for c in comps)
     k = {1: 0.25, 2: 0.15, 3: 0.10}[depth_level(rid)]
-    return int(round(base * k / 50.0)) * 50
+    return round_half_up(base * k / 50.0) * 50
 
 
 def depth_level(rid):
@@ -284,7 +295,7 @@ if __name__ == '__main__':
                              'I01L','I01T','I01W','I01Z','I020','I025','I02R','I02Y','I031') for c in comps) else 3)
         k = {1: 0.25, 2: 0.15, 3: 0.10}[lvl]
         # округлить до 50
-        rc = int(round(base_price * k / 50.0)) * 50
+        rc = round_half_up(base_price * k / 50.0) * 50
         total = base_price + rc
         print(f"{rid} L{lvl} {name_of(res):26s} {name_of(RECIPES[rid][0]):26s} "
               f"сост={'+'.join(name_of(c) for c in comps):50s} стат={st} рец={rc} итого={total}")
