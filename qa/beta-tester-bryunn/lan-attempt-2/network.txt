@@ -1,0 +1,13 @@
+== namespace 3158 ==
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+va@if2           UP             10.88.2.1/24 fe80::98bf:e2ff:fe7a:2023/64 
+10.88.2.0/24 dev va proto kernel scope link src 10.88.2.1 
+Netid State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess                                                           
+udp   UNCONN 0      0            0.0.0.0:6112      0.0.0.0:*    users:(("war3.exe",pid=3264,fd=18),("wineserver",pid=3212,fd=71))
+tcp   LISTEN 0      250          0.0.0.0:6112      0.0.0.0:*    users:(("wineserver",pid=3212,fd=73))                            
+== namespace 3159 ==
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+vb@if3           UP             10.88.2.2/24 fe80::42:ccff:fe89:13d6/64 
+10.88.2.0/24 dev vb proto kernel scope link src 10.88.2.2 
+Netid State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess                                                           
+udp   UNCONN 0      0            0.0.0.0:6112      0.0.0.0:*    users:(("war3.exe",pid=3266,fd=18),("wineserver",pid=3211,fd=71))
