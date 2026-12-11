@@ -13,10 +13,15 @@ import struct
 import sys
 import tempfile
 
+import zlib
+
 import mpyq
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mpqpack import MpqCrypt, HASH_ENTRY_EMPTY, HASH_ENTRY_DELETED, MPQ_FILE_EXISTS
+
+MPQ_FILE_COMPRESS = 0x00000200
+MPQ_FILE_IMPLODE = 0x00000100
 
 HEADER_LEN = 512
 SECTOR = 4096
@@ -61,7 +66,13 @@ def prepare_files(base, jass, module, workdir):
                 with open(body, 'rb') as fh:
                     fh.seek(block.offset)
                     with open(dest, 'wb') as out:
-                        shutil.copyfileobj(fh, out, block.archived_size)
+                        left = block.archived_size
+                        while left > 0:
+                            chunk = fh.read(min(1 << 20, left))
+                            if not chunk:
+                                break
+                            out.write(chunk)
+                            left -= len(chunk)
                 files.append({'name': name, 'path': dest, 'packed': True,
                               'flags': block.flags, 'usize': block.size})
                 raw_copied += 1
@@ -102,13 +113,49 @@ def prepare_files(base, jass, module, workdir):
     return raw_head, files, raw_copied
 
 
-def write_mpq(raw_head, files, out_path, hash_table_size=1024):
-    # 1. вычисляем размеры данных
+def pack_file(path, usize):
+    """Сжать файл по секторам 4096 через zlib. Возвращает (тело, флаги).
+
+    Раскладка сжатого файла: [n+1 смещений][сектор 0][сектор 1]...
+    Сектор, который не сжался, кладётся как есть (это разрешено форматом:
+    читатель смотрит на размер сектора).
+    """
+    out = bytearray()
+    table = []
+    with open(path, 'rb') as src:
+        n = usize // SECTOR + 1
+        head_len = 4 * (n + 1)
+        pos = head_len
+        while True:
+            chunk = src.read(SECTOR)
+            if not chunk:
+                break
+            comp = b'\x02' + zlib.compress(chunk, 9)
+            if len(comp) >= len(chunk):
+                comp = chunk  # сектор без выигрыша кладётся как есть (без префикса)
+            table.append(pos)
+            out += comp
+            pos += len(comp)
+    table.append(pos)
+    return struct.pack('<%dI' % len(table), *table) + bytes(out), MPQ_FILE_EXISTS | MPQ_FILE_COMPRESS
+
+
+def write_mpq(raw_head, files, out_path, hash_table_size=1024, compress=True):
+    # 1. вычисляем размеры данных; сжатые файлы пакуются в отдельные временные файлы
     for f in files:
         if f['packed']:
             f['archived'] = os.path.getsize(f['path'])
+            continue
+        f['usize'] = os.path.getsize(f['path'])
+        if compress:
+            packed_path = f['path'] + '.z'
+            body, flags = pack_file(f['path'], f['usize'])
+            with open(packed_path, 'wb') as out:
+                out.write(body)
+            f['packed_path'] = packed_path
+            f['archived'] = len(body)
+            f['flags'] = flags
         else:
-            f['usize'] = os.path.getsize(f['path'])
             n = f['usize'] // SECTOR + 1
             f['archived'] = 4 * (n + 1) + f['usize']
 
@@ -155,6 +202,9 @@ def write_mpq(raw_head, files, out_path, hash_table_size=1024):
             if f['packed']:
                 with open(f['path'], 'rb') as src:
                     shutil.copyfileobj(src, out, 1 << 20)
+            elif f.get('packed_path'):
+                with open(f['packed_path'], 'rb') as src:
+                    shutil.copyfileobj(src, out, 1 << 20)
             else:
                 n = f['usize'] // SECTOR + 1
                 table = [4 * (n + 1) + min(i * SECTOR, f['usize']) for i in range(n + 1)]
@@ -168,11 +218,12 @@ def main():
         print(__doc__)
         return 2
     base, jass, module, out = sys.argv[1:5]
+    compress = '--nocompress' not in sys.argv
     workdir = tempfile.mkdtemp(prefix="qa-build-", dir="/home/user")
     try:
         raw_head, files, raw_copied = prepare_files(base, jass, module, workdir)
         print('файлов:', len(files), '| скопировано упакованными:', raw_copied)
-        write_mpq(raw_head, files, out)
+        write_mpq(raw_head, files, out, compress=compress)
         print('готово:', out, os.path.getsize(out), 'байт')
     finally:
         shutil.rmtree(workdir, ignore_errors=True)
