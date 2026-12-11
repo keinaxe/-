@@ -1,6 +1,7 @@
 /* mpq_replace.c — замена war3map.j в MPQ-части карты (StormLib) */
 #include <stdio.h>
 #include <string.h>
+#include <sys/stat.h>
 #include "StormLib.h"
 
 int main(int argc, char **argv) {
@@ -8,6 +9,18 @@ int main(int argc, char **argv) {
         fprintf(stderr, "usage: %s <in.mpq> <war3map.j> <out.mpq>\n", argv[0]);
         return 2;
     }
+    /* ЗАЩИТА: выход не должен указывать на тот же файл, что и вход.
+       Раньше remove(argv[3]) при in==out уничтожал вход — это ломало оригиналы. */
+    {
+        struct stat si, so;
+        int ri = stat(argv[1], &si);
+        int ro = stat(argv[3], &so);
+        if (ri == 0 && ro == 0 && si.st_dev == so.st_dev && si.st_ino == so.st_ino) {
+            fprintf(stderr, "REFUSED: output is the same file as input (in-place rewrite)\n");
+            return 3;
+        }
+    }
+
     HANDLE hMpq = NULL;
     if (!SFileOpenArchive(argv[1], 0, MPQ_OPEN_READ_ONLY, &hMpq)) {
         fprintf(stderr, "open in failed: %u\n", SErrGetLastError());
@@ -34,10 +47,18 @@ int main(int argc, char **argv) {
     fread(jb, 1, n, f); fclose(f);
     printf("new war3map.j: %ld bytes\n", n);
 
-    remove(argv[3]);
     HANDLE src = NULL;
-    if (!SFileOpenArchive(argv[1], 0, MPQ_OPEN_READ_ONLY, &src)) return 1;
-    if (!SFileCreateArchive(argv[3], MPQ_CREATE_ARCHIVE_V1, 2048, &hMpq)) return 1;
+    if (!SFileOpenArchive(argv[1], 0, MPQ_OPEN_READ_ONLY, &src)) {
+        fprintf(stderr, "reopen in failed\n");
+        return 1;
+    }
+    /* Выход удаляем только после того, как вход успешно открыт на чтение. */
+    remove(argv[3]);
+    if (!SFileCreateArchive(argv[3], MPQ_CREATE_ARCHIVE_V1, 2048, &hMpq)) {
+        fprintf(stderr, "create out failed: %u\n", SErrGetLastError());
+        SFileCloseArchive(src);
+        return 1;
+    }
 
     FILE *lf = fopen("/var/tmp/wc3game/listfile.txt", "r");
     char line[512];
