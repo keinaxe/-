@@ -14,6 +14,9 @@ MANIFEST={
     'assembler':('repo','w5/experiments/control/assemble_control.py','901a9009b733f7f9997b0f789606f05c5c7afb30d0e26190060cf42d8d4a91c4'),
     'control_map':('qa','W5-control-only.w3x','08c81fe94052c1d5d598a7785fe829716e57b21e6359d26f89a30eb47acee681'),
     'field_map':('qa','W5-previous-field-QA.w3x','7bd6c31d7a4db132b745d7c7417b025745abbe8fa7610086096f63a3f6d7676f'),
+    'field_crop':('repo','w5/experiments/evidence/w5mini2-result-qa.png','4657fdb53aa0f9acc89f3eb3505aa4da16f4668ee0ad3bf7e50ce06a46ba30af'),
+    'field_assembler':('repo','w5/experiments/mini/assemble_script.py','79e366db247005957dbc361f057d4a20b54e744d6d53cdcc015747d17e261b37'),
+    'field_source':('repo','w5/experiments/mini/w5_owned_smoke.j','ba4f90460bc638f81842cbfa52ed83bdbf7143bc1ee374a49d632515ce75e1bb'),
 }
 def check(repo,qa,manifest=MANIFEST):
     bases={'repo':Path(repo),'qa':Path(qa)};result={}
