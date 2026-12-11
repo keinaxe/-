@@ -19,6 +19,11 @@ class Ref:
     identity: str
     generation: int
 
+def valid_ref(ref: object) -> bool:
+    return (isinstance(ref, Ref) and isinstance(ref.identity, str) and bool(ref.identity)
+            and isinstance(ref.generation, int) and not isinstance(ref.generation, bool)
+            and ref.generation >= 0)
+
 @dataclass(frozen=True)
 class Sample:
     ref: Ref
@@ -69,7 +74,7 @@ class Controller:
         if preflight is not True:
             self._terminal(Phase.INCOMPLETE, 'PREFLIGHT'); return False
         if (set(refs) != set(ROLES)
-            or not all(isinstance(r, Ref) and isinstance(r.identity, str) and r.identity and isinstance(r.generation, int) and not isinstance(r.generation, bool) and r.generation >= 0 for r in refs.values())
+            or not all(valid_ref(r) for r in refs.values())
             or len({r.identity for r in refs.values()}) != 3):
             self._terminal(Phase.INCOMPLETE, 'REFS_INVALID'); return False
         self.refs = dict(refs)
@@ -83,7 +88,7 @@ class Controller:
         result = {}
         for role in ROLES:
             item = samples[role]
-            if not isinstance(item, Sample) or item.valid is not True or item.ref != self.refs[role]:
+            if not isinstance(item, Sample) or item.valid is not True or not valid_ref(item.ref) or item.ref != self.refs[role]:
                 self._terminal(Phase.INCOMPLETE, 'REF_MISSING_OR_REPLACED'); return None
             if not isinstance(item.hp, (float, int)) or isinstance(item.hp, bool) or not math.isfinite(item.hp) or item.hp <= 0.405:
                 self._terminal(Phase.INCOMPLETE, 'HP_INVALID'); return None
@@ -111,7 +116,7 @@ class Controller:
         if self.phase not in (Phase.SETUP, Phase.WINDOW1, Phase.GAP, Phase.WINDOW2): return
         if not self._time(at): return
         if (not isinstance(events, list) or any(not isinstance(event, tuple) or len(event) != 2
-                or not isinstance(event[0], Ref) or (event[1] is not None and not isinstance(event[1], Ref))
+                or not valid_ref(event[0]) or (event[1] is not None and not valid_ref(event[1]))
                 for event in events)):
             self._terminal(Phase.INCOMPLETE, 'EVENT_INVALID'); return
         if not events: return
