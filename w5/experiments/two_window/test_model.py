@@ -24,7 +24,7 @@ class TwoWindow(unittest.TestCase):
         c=ready(); c.begin_window(samples(),1); c.damage_event(REFS['ally'],REFS['hero'],2)
         self.assertEqual(c.phase,Phase.FAIL); self.assertEqual(c.windows[0].events['ally'],1)
     def test_hero_damage_second_window(self):
-        c=ready(); c.begin_window(samples(),1); c.end_window(samples(),4); c.begin_window(samples(),5); c.damage_event(REFS['hero'],None,6)
+        c=ready(); c.begin_window(samples(),1); c.end_window(samples(),4); c.begin_window(samples(),4.125); c.damage_event(REFS['hero'],None,5)
         self.assertEqual((c.phase,c.windows[1].events['hero']),(Phase.FAIL,1))
     def test_gap_damage(self):
         c=ready(); c.begin_window(samples(),1); c.end_window(samples(),4); c.damage_event(REFS['ally'],None,4.2); self.assertEqual((c.phase,c.gap_events),(Phase.FAIL,1))
@@ -87,7 +87,7 @@ class TwoWindow(unittest.TestCase):
         c=ready();c.begin_window(samples(),1);c.end_window(samples(),4)
         self.assertFalse(c.end_window(samples(),4));self.assertEqual(c.phase,Phase.GAP)
     def test_second_window_short_is_incomplete(self):
-        c=ready();c.begin_window(samples(),1);c.end_window(samples(),4);c.begin_window(samples(),5);c.end_window(samples(),7.9)
+        c=ready();c.begin_window(samples(),1);c.end_window(samples(),4);c.begin_window(samples(),4.125);c.end_window(samples(),7.024)
         self.assertEqual((c.phase,c.reason),(Phase.INCOMPLETE,'SHORT_WINDOW'));self.assertEqual(c.windows[1].after,{})
     def test_failed_preflight_has_no_owned_cleanup(self):
         c=Controller();c.start(False,REFS,0);self.assertEqual(c.cleanup(),());self.assertEqual(c.phase,Phase.INCOMPLETE)

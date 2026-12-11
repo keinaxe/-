@@ -42,10 +42,12 @@ class Invariants(unittest.TestCase):
             for action in actions:
                 n=deepcopy(c);prev=n.phase
                 now=t
+                if action=='begin' and n.phase==Phase.GAP:
+                    now=n.windows[0].ended_at
                 if action=='end' and n.phase in (Phase.WINDOW1,Phase.WINDOW2):
                     index=0 if n.phase==Phase.WINDOW1 else 1
                     now=max(t,n.windows[index].started_at+3.0)
-                if action=='begin':n.begin_window(sample(),t)
+                if action=='begin':n.begin_window(sample(),now)
                 elif action=='end':n.end_window(sample(),now)
                 elif action=='event':n.damage_event(R['ally'],None,t)
                 elif action=='timeout':n.timeout()

@@ -49,6 +49,7 @@ def classify(data):
         if not number(start) or not number(end) or end<start or not 3.0<=end-start<=3.25:
             return 'INCOMPLETE','WINDOW_TIME'
         if prior_end is not None and start<prior_end: return 'INCOMPLETE','WINDOW_OVERLAP'
+        if prior_end is not None and start-prior_end>0.25: return 'INCOMPLETE','GAP_TOO_LONG'
         events=w.get('events')
         if not isinstance(events,dict) or set(events)!=set(ROLES): return 'INCOMPLETE','EVENT_COUNTS'
         if any(not isinstance(events[r],int) or isinstance(events[r],bool) or events[r]<0 for r in ROLES):

@@ -48,9 +48,10 @@ class Window:
 
 class Controller:
     """External observations are inputs; no native calls, game refs, or cleanup."""
-    def __init__(self, duration: float = 3.0, log_cap: int = 16):
-        if not finite_number(duration) or duration <= 0 or not isinstance(log_cap, int) or isinstance(log_cap, bool) or log_cap < 1: raise ValueError('invalid config')
-        self.duration, self.log_cap = duration, log_cap
+    def __init__(self, duration: float = 3.0, log_cap: int = 16, max_gap: float = 0.25):
+        if (not finite_number(duration) or duration <= 0 or not isinstance(log_cap, int) or isinstance(log_cap, bool) or log_cap < 1
+                or not finite_number(max_gap) or max_gap < 0): raise ValueError('invalid config')
+        self.duration, self.log_cap, self.max_gap = duration, log_cap, max_gap
         self.phase = Phase.IDLE
         self.reason = ''
         self.refs: dict[str, Ref] = {}
@@ -116,6 +117,8 @@ class Controller:
         values = self._samples(samples)
         if values is None: return False
         i = 0 if self.phase == Phase.SETUP else 1
+        if i and at - self.windows[0].ended_at > self.max_gap:
+            self._terminal(Phase.INCOMPLETE, 'GAP_TOO_LONG'); return False
         if i and any(values[r] != self.windows[0].after[r] for r in ROLES):
             self._terminal(Phase.FAIL, 'GAP_HP_CHANGED'); return False
         self.windows[i].before = values
