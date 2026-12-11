@@ -6,6 +6,11 @@ import math
 import struct
 from typing import Mapping
 
+def finite_number(value: object) -> bool:
+    if not isinstance(value, (float, int)) or isinstance(value, bool): return False
+    try: return math.isfinite(value)
+    except OverflowError: return False
+
 class Phase(Enum):
     IDLE='IDLE'; SETUP='SETUP'; WINDOW1='WINDOW1'; GAP='GAP'; WINDOW2='WINDOW2'
     PASS='PASS'; FAIL='FAIL'; INCOMPLETE='INCOMPLETE'; ABORTED='ABORTED'
@@ -42,7 +47,7 @@ class Window:
 class Controller:
     """External observations are inputs; no native calls, game refs, or cleanup."""
     def __init__(self, duration: float = 3.0, log_cap: int = 16):
-        if not math.isfinite(duration) or duration <= 0 or log_cap < 1: raise ValueError('invalid config')
+        if not finite_number(duration) or duration <= 0 or not isinstance(log_cap, int) or isinstance(log_cap, bool) or log_cap < 1: raise ValueError('invalid config')
         self.duration, self.log_cap = duration, log_cap
         self.phase = Phase.IDLE
         self.reason = ''
@@ -63,7 +68,7 @@ class Controller:
             self.phase, self.reason = phase, reason
 
     def _time(self, at: float) -> bool:
-        if not isinstance(at, (float, int)) or isinstance(at, bool) or not math.isfinite(at) or (self.last_time is not None and at < self.last_time):
+        if not finite_number(at) or (self.last_time is not None and at < self.last_time):
             self._terminal(Phase.INCOMPLETE, 'CLOCK_INVALID'); return False
         self.last_time = at
         return True
@@ -73,7 +78,7 @@ class Controller:
         if not self._time(at): return False
         if preflight is not True:
             self._terminal(Phase.INCOMPLETE, 'PREFLIGHT'); return False
-        if (set(refs) != set(ROLES)
+        if (not isinstance(refs, Mapping) or set(refs) != set(ROLES)
             or not all(valid_ref(r) for r in refs.values())
             or len({r.identity for r in refs.values()}) != 3):
             self._terminal(Phase.INCOMPLETE, 'REFS_INVALID'); return False
@@ -83,14 +88,14 @@ class Controller:
         return True
 
     def _samples(self, samples: Mapping[str, Sample]) -> dict[str, float] | None:
-        if set(samples) != set(ROLES):
+        if not isinstance(samples, Mapping) or set(samples) != set(ROLES):
             self._terminal(Phase.INCOMPLETE, 'SAMPLE_MISSING'); return None
         result = {}
         for role in ROLES:
             item = samples[role]
             if not isinstance(item, Sample) or item.valid is not True or not valid_ref(item.ref) or item.ref != self.refs[role]:
                 self._terminal(Phase.INCOMPLETE, 'REF_MISSING_OR_REPLACED'); return None
-            if not isinstance(item.hp, (float, int)) or isinstance(item.hp, bool) or not math.isfinite(item.hp) or item.hp <= 0.405:
+            if not finite_number(item.hp) or item.hp <= 0.405:
                 self._terminal(Phase.INCOMPLETE, 'HP_INVALID'); return None
             result[role] = item.hp
         return result
