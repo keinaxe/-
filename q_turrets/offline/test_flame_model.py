@@ -396,6 +396,18 @@ class TestStaticSourceGuards(unittest.TestCase):
                       "GetWidgetLife(turret)<=0.405"):
             self.assertIn(guard, phase)
 
+    def test_aborted_pulse_clears_entire_snapshot_budget(self):
+        # Static regression: raw RemoveUnit(turret) from a damage callback may
+        # bypass TV_TurretRelease. Starting at saved leaks unprocessed slots
+        # 78140+i..78140+saved-1. This checks source, NOT engine cleanup/reuse.
+        start = self.pulse.index("    if aborted==1 then\n")
+        end = self.pulse.index("    call RemoveSavedBoolean", start)
+        cleanup = self.pulse[start:end]
+        self.assertIn("set i=0", cleanup)
+        self.assertNotIn("set i=saved", cleanup)
+        self.assertIn("exitwhen i>=budget", cleanup)
+        self.assertIn("call RemoveSavedHandle(udg_BY_Timers,k,78140+i)", cleanup)
+
     def test_primary_range_comes_from_single_knob(self):
         self.assertIn("function TV_FlamePrimaryMaxRange takes nothing returns real",
                       self.src)

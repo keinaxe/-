@@ -313,7 +313,10 @@ function TV_TurretFlamePulse takes nothing returns nothing
         set i=i+1
     endloop
     if aborted==1 then
-        set i=saved
+        // Raw RemoveUnit(turret) may bypass TV_TurretRelease. Clear ALL slots,
+        // including the unprocessed saved tail; starting at saved misses it.
+        // This does not retire timers or prove safety under handle reuse.
+        set i=0
         loop
             exitwhen i>=budget
             call RemoveSavedHandle(udg_BY_Timers,k,78140+i)
