@@ -1,0 +1,4 @@
+0c44e726308cb6f3a5db6dfe0652702b6e91e78cbcb16f8ab00d88f1ec800d9d  qa/beta-tester-2/xp-preflight/README.md
+e798504add0a7977a1cc74e81661e632e7eca98c581889bc22d1b20d675d1986  qa/beta-tester-2/xp-preflight/candidate-hash.txt
+f5d5cbf68d96af4908450d45ae3ac9fa1150a5fc8b15af92235e7ad5f2a165d0  qa/beta-tester-2/xp-preflight/report.md
+d2b32c72c83d244949b71f8e24ec44c9a380fa219f2bab1a28bf5ae68614dcf5  qa/beta-tester-2/xp-preflight/w14-load-verified-paused.png

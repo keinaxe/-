@@ -1,0 +1,12 @@
+Filename: Torvin-P5-QA-XP-v0.2-QA1-16b4e0bf.w3x
+Drive file ID: 1Xxn1E9Q1JT-5jfiVpz08ymkIFz7bzWXP
+Drive link: https://drive.google.com/file/d/1Xxn1E9Q1JT-5jfiVpz08ymkIFz7bzWXP/view
+Size: 16767323 bytes
+SHA-256: 41898bc222749be0ca535f6187b56921d77f647a864696d32e65715885b9cc02
+MD5: 9ff945bce16426b13e418bcc6c67c616
+Type: MPQ archive
+Scope: CD_HeroWaveProgress: remove forced level-up after wave while retaining normal XP; shops, gold, and wave timers unchanged.
+Local verified copy: /home/user/qa-maps/beta2/candidate-xp/verified/Torvin-P5-QA-XP-v0.2-QA1-16b4e0bf.w3x
+Game Maps/QA copy: /home/user/game-files/WarCraft III - 1.26/Maps/QA/Torvin-P5-QA-XP-v0.2-QA1-16b4e0bf.w3x
+Baseline hash before candidate launch: 3329dc37a8ae3a9cbb3810241411db9e5e8eab0fb09a63e02f4f1b68a4ae7b14
+Gameplay status: not yet loaded or tested.
