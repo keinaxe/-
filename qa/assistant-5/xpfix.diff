@@ -1,0 +1,33 @@
+--- /tmp/base.j	2026-12-11 15:26:59.499982122 +0000
++++ /tmp/war3map_xp.j	2026-12-11 15:27:42.247982122 +0000
+@@ -4678,24 +4678,12 @@
+     return id == 'HAld' or id == 'HBru' or id == 'HZ01' or id == 'HZ02' or id == 'HZ03' or id == 'HZ04' or id == 'HZ05' or id == 'HZ06' or id == 'HZ07' or id == 'HZ08' or id == 'HZ0C' or id == 'HZ09' or id == 'HZ0A' or id == 'HZ0B' or id == 'HZ0D' or id == 'HZ0E' or id == 'HZ0F' or id == 'HZ0G' or id == 'HNA1' or id == 'HNA2' or id == 'HNA3' or id == 'HNA4' or id == 'HNA5' or id == 'HNA6' or id == 'HNA7' or id == 'HNA8'
+ endfunction
+ 
+-function CD_HeroWaveProgress takes nothing returns nothing
+-    local integer i = 1
+-    local integer floorLevel = 2 * udg_WaveNumber + 2
+-    local unit h
+-    if floorLevel > 100 then
+-        set floorLevel = 100
+-    endif
+-    loop
+-        exitwhen i > 8
+-        set h = udg_Hero[i]
+-        if h != null then
+-            if CD_IsNewHero(h) and GetHeroLevel(h) < floorLevel then
+-                call SetHeroLevel(h, floorLevel, true)
+-            endif
+-        endif
+-        set i = i + 1
+-    endloop
+-    set h = null
++function CD_HeroWaveProgress takes nothing returns nothing
++    local integer i = 1
++    loop
++        exitwhen i > 8
++        set i = i + 1
++    endloop
+ endfunction
+ 
+ // Applies separate bonus magic damage to living enemy non-buildings.
