@@ -1,0 +1,12 @@
+Game: Warcraft III: The Frozen Throne 1.26.0.6401
+Candidate: Torvin-P5-QA-XP-v0.2-QA1-16b4e0bf.w3x
+Candidate path: /home/user/game-files/WarCraft III - 1.26/Maps/QA/Torvin-P5-QA-XP-v0.2-QA1-16b4e0bf.w3x
+Candidate SHA-256 (before/after): 41898bc222749be0ca535f6187b56921d77f647a864696d32e65715885b9cc02
+Candidate MD5 (before/after): 9ff945bce16426b13e418bcc6c67c616
+Candidate size: 16,767,323 bytes
+Direct-load process argument observed: -loadfile Maps\QA\Torvin-P5-QA-XP-v0.2-QA1-16b4e0bf.w3x
+Launch form from install directory: war3.exe -window -opengl -loadfile "Maps\QA\Torvin-P5-QA-XP-v0.2-QA1-16b4e0bf.w3x"
+Baseline path: /home/user/game-files/WarCraft III - 1.26/Maps/B2/current.w3x
+Baseline SHA-256 (before/after): 3329dc37a8ae3a9cbb3810241411db9e5e8eab0fb09a63e02f4f1b68a4ae7b14
+Baseline MD5: f611c4e2f2e64702c047fa4df097f5e6
+Isolation: one local client; process launched under unshare -Urn; no LAN, VPN/Hamachi, or external clients in this test.
