@@ -1,4 +1,4 @@
-slot;btn;disbtn;candidate_standard_source;license;note
-W1 ice;BTNTW01;DISBTNTW01;BTNFrostNova + DISBTNFrostNova;Blizzard standard asset;импорт не требуется
-W2 fire;BTNTW02;DISBTNTW02;BTNIncinerate + DISBTNIncinerate;Blizzard standard asset;импорт не требуется
-W3 poison;BTNTW03;DISBTNTW03;BTNPoisonSting + DISBTNPoisonSting;Blizzard standard asset;импорт не требуется
+slot;btn;disbtn;import_required;candidate_standard_source;license;note
+W1 ice;BTNTW01;DISBTNTW01;нет;BTNFrostNova + DISBTNFrostNova;стандартный ресурс Blizzard;имена BTN/DISBTN — условные обозначения слотов, а не файлы в карте
+W2 fire;BTNTW02;DISBTNTW02;нет;BTNIncinerate + DISBTNIncinerate;стандартный ресурс Blizzard;то же
+W3 poison;BTNTW03;DISBTNTW03;нет;BTNPoisonSting + DISBTNPoisonSting;стандартный ресурс Blizzard;то же
