@@ -80,13 +80,22 @@ def main(argv):
             print()
         return 0
 
-    rows = creatures(j)
-    ranks = {}
-    for code, d in rows.items():
-        ranks.setdefault((d.get(0, 0), d.get(1, 0)), []).append(code)
-    print('типов юнитов в CDTypeInfo: %d' % len(rows))
-    for (rank, trait), codes in sorted(ranks.items()):
-        print('  ранг %d, trait %d: %2d типов' % (rank, trait, len(codes)))
+    if not any(a in argv for a in ('--players', '--afford', '--check-wave1', '--expected')):
+        rows = creatures(j)
+        ranks = {}
+        for code, d in rows.items():
+            ranks.setdefault((d.get(0, 0), d.get(1, 0)), []).append(code)
+        print('типов юнитов в CDTypeInfo: %d' % len(rows))
+        for (rank, trait), codes in sorted(ranks.items()):
+            print('  ранг %d, trait %d: %2d типов' % (rank, trait, len(codes)))
+
+    if '--players' in argv:
+        print('%8s %12s %10s %12s' % ('игроков', 'мобов', 'доход', 'на игрока'))
+        for h in (1, 2, 3, 4):
+            rows_, tot = expected_total(50, h, 1.0)
+            print('%8d %12d %10.0f %12.0f'
+                  % (h, sum(r['creatures'] for r in rows_), tot, tot / h))
+        return 0
 
     if '--afford' in argv:
         import balance as B
