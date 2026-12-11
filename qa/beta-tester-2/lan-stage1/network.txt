@@ -1,0 +1,4 @@
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+b2lan1@b2lan0    UP             fe80::1037:71ff:fe4c:50e1/64 
+b2lan0@b2lan1    UP             10.77.0.1/24 fe80::6c28:7aff:fe95:e0c6/64 
+10.77.0.0/24 dev b2lan0 proto kernel scope link src 10.77.0.1 
