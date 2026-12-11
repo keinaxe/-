@@ -1,11 +1,26 @@
 // QA draft: machine-gun turret placement and experimental physical attacks, not production ready.
 // Ranks 10/20 for extra slots are preliminary and need user confirmation.
+// AGENT-2 PATCH (issue #2): the flame turret now delivers exactly one scripted
+// damage event per valid enemy per 1.00 s pulse, including the primary target.
+// The pulse no longer runs from EVENT_UNIT_DAMAGED, so a native attack cannot
+// add a second damage event to the primary. REQUIRED OBJECT DATA (not in this
+// patch): tf00..tf20 must have zero base attack damage / a non-damaging weapon,
+// otherwise the engine still emits an extra native damage event. See
+// q_turrets/OBJECT_DEPS.md. Damage values and limits are unchanged.
 function TV_TurretRelease takes unit u, boolean removeNow returns nothing
     local integer uk=GetHandleId(u)
     local timer t=LoadTimerHandle(udg_BY_Timers,uk,78110)
+    local timer pulse=LoadTimerHandle(udg_BY_Timers,uk,78124)
     local integer tk
     local integer slot
     local unit h
+    if pulse!=null then
+        call FlushChildHashtable(udg_BY_Timers,GetHandleId(pulse))
+        call PauseTimer(pulse)
+        call DestroyTimer(pulse)
+        call RemoveSavedHandle(udg_BY_Timers,uk,78124)
+    endif
+    call RemoveSavedInteger(udg_BY_Timers,uk,78125)
     if t!=null then
         set tk=GetHandleId(t)
         set h=LoadUnitHandle(udg_BY_Timers,tk,0)
@@ -29,6 +44,7 @@ function TV_TurretRelease takes unit u, boolean removeNow returns nothing
     endif
     set h=null
     set t=null
+    set pulse=null
 endfunction
 function TV_TurretRetire takes unit u returns nothing
     call TV_TurretRelease(u,true)
@@ -73,6 +89,105 @@ function TV_TurretDeath takes nothing returns nothing
     endif
     set u=null
 endfunction
+// AGENT-2: one 1.00 s pulse per flame turret instance. The primary target is
+// hit once, then every other valid enemy inside the 450 / 60 degree cone once.
+// The native attack is used ONLY to pick the aim direction; with the required
+// zero-damage weapon it cannot create a second damage event on the primary.
+function TV_TurretFlamePulse takes nothing returns nothing
+    local timer t=GetExpiredTimer()
+    local integer tk=GetHandleId(t)
+    local unit turret=LoadUnitHandle(udg_BY_Timers,tk,0)
+    local integer k
+    local unit h
+    local integer rank
+    local integer pc
+    local integer hits
+    local real raw
+    local real tx
+    local real ty
+    local real dx
+    local real dy
+    local real len2
+    local real x
+    local real y
+    local real dist2
+    local real dot
+    local real facing
+    local unit primary
+    local unit u
+    local group g
+    if turret==null or GetUnitTypeId(turret)==0 or GetWidgetLife(turret)<=0.405 then
+        set turret=null
+        set t=null
+        return
+    endif
+    set k=GetHandleId(turret)
+    set h=LoadUnitHandle(udg_BY_Timers,k,78112)
+    if h==null then
+        set h=null
+        set turret=null
+        set t=null
+        return
+    endif
+    set pc=LoadInteger(udg_BY_Timers,k,78125)+1
+    call SaveInteger(udg_BY_Timers,k,78125,pc)
+    set rank=LoadInteger(udg_BY_Timers,k,78123)
+    set raw=55.00+5.00*I2R(rank-1)+0.10*I2R(GetHeroAgi(h,true))
+    set tx=GetUnitX(turret)
+    set ty=GetUnitY(turret)
+    set primary=LoadUnitHandle(udg_BY_Timers,k,78113)
+    if primary!=null then
+        if GetUnitTypeId(primary)==0 or GetWidgetLife(primary)<=0.405 or LoadReal(udg_BY_Timers,k,78114)<udg_BY_Clock then
+            set primary=null
+        endif
+    endif
+    if primary==null then
+        call DisplayTimedTextToPlayer(GetOwningPlayer(h),0,0,40,"QA flame pulse "+I2S(pc)+" skipped: no recent attack target")
+        set h=null
+        set turret=null
+        set t=null
+        return
+    endif
+    set dx=GetUnitX(primary)-tx
+    set dy=GetUnitY(primary)-ty
+    set len2=dx*dx+dy*dy
+    if len2<0.01 then
+        set facing=GetUnitFacing(turret)*0.01745329
+        set dx=Cos(facing)
+        set dy=Sin(facing)
+        set len2=1.00
+    endif
+    set g=CreateGroup()
+    call SaveBoolean(udg_BY_Timers,k,78115,true)
+    // Exactly one event for the primary, independent of the cone radius.
+    call UnitDamageTarget(turret,primary,raw,false,false,ATTACK_TYPE_MELEE,DAMAGE_TYPE_NORMAL,WEAPON_TYPE_WHOKNOWS)
+    set hits=1
+    call GroupEnumUnitsInRange(g,tx,ty,450.00,null)
+    loop
+        set u=FirstOfGroup(g)
+        exitwhen u==null
+        call GroupRemoveUnit(g,u)
+        if u!=primary and GetWidgetLife(u)>0.405 and IsUnitEnemy(u,GetOwningPlayer(turret)) and not IsUnitType(u,UNIT_TYPE_DEAD) then
+            set x=GetUnitX(u)-tx
+            set y=GetUnitY(u)-ty
+            set dist2=x*x+y*y
+            set dot=x*dx+y*dy
+            if dist2<=202500.00 and (dist2<0.01 or (dot>0.00 and dot*dot>=0.75*dist2*len2)) then
+                call UnitDamageTarget(turret,u,raw,false,false,ATTACK_TYPE_MELEE,DAMAGE_TYPE_NORMAL,WEAPON_TYPE_WHOKNOWS)
+                set hits=hits+1
+            endif
+        endif
+    endloop
+    call RemoveSavedBoolean(udg_BY_Timers,k,78115)
+    call DestroyGroup(g)
+    call DisplayTimedTextToPlayer(GetOwningPlayer(h),0,0,40,"QA flame pulse "+I2S(pc)+" raw "+R2S(raw)+" events "+I2S(hits)+" t "+R2S(udg_BY_Clock))
+    set u=null
+    set primary=null
+    set g=null
+    set h=null
+    set turret=null
+    set t=null
+endfunction
 function TV_TurretPlaceType takes unit h, real x, real y, integer rank, integer variant returns nothing
     local integer hk=GetHandleId(h)
     local integer cap=1
@@ -84,6 +199,8 @@ function TV_TurretPlaceType takes unit h, real x, real y, integer rank, integer 
     local integer typ
     local unit u
     local timer t
+    local timer pulse
+    local integer uk
     if rank<1 then
         set rank=1
     elseif rank>20 then
@@ -144,6 +261,7 @@ function TV_TurretPlaceType takes unit h, real x, real y, integer rank, integer 
         endif
     endif
     set u=CreateUnit(GetOwningPlayer(h),typ,x,y,270.00)
+    set uk=GetHandleId(u)
     set t=CreateTimer()
     set seq=LoadInteger(udg_BY_Timers,hk,78100)+1
     call SaveInteger(udg_BY_Timers,hk,78100,seq)
@@ -157,9 +275,16 @@ function TV_TurretPlaceType takes unit h, real x, real y, integer rank, integer 
     call SaveInteger(udg_BY_Timers,GetHandleId(t),1,slot)
     call SaveUnitHandle(udg_BY_Timers,GetHandleId(t),2,u)
     call TimerStart(t,60.00,false,function TV_TurretExpire)
+    if variant==3 then
+        set pulse=CreateTimer()
+        call SaveTimerHandle(udg_BY_Timers,uk,78124,pulse)
+        call SaveUnitHandle(udg_BY_Timers,GetHandleId(pulse),0,u)
+        call TimerStart(pulse,1.00,true,function TV_TurretFlamePulse)
+    endif
     call DisplayTimedTextToPlayer(GetOwningPlayer(h),0,0,30,"QA turret placed rank "+I2S(rank)+" slot "+I2S(slot)+" hp "+R2S(GetUnitState(u,UNIT_STATE_MAX_LIFE)))
     set u=null
     set t=null
+    set pulse=null
 endfunction
 function TV_TurretPlace takes unit h, real x, real y, integer rank returns nothing
     call TV_TurretPlaceType(h,x,y,rank,1)
@@ -177,47 +302,6 @@ function TV_TurretCast takes nothing returns nothing
     endif
     set h=null
 endfunction
-// QA flame experiment: 1 raw native damage on the main target, followed by
-// separate physical damage to complete it and to other enemies in a 60 degree cone.
-// This is NOT equivalent to a single hit for shields, procs or killing blows.
-function TV_TurretFlameHit takes unit turret, unit primary, unit h returns nothing
-    local integer k=GetHandleId(turret)
-    local real raw=55.00+5.00*I2R(LoadInteger(udg_BY_Timers,k,78123)-1)+0.10*I2R(GetHeroAgi(h,true))
-    local real tx=GetUnitX(turret)
-    local real ty=GetUnitY(turret)
-    local real dx=GetUnitX(primary)-tx
-    local real dy=GetUnitY(primary)-ty
-    local real len2=dx*dx+dy*dy
-    local real x
-    local real y
-    local real dist2
-    local real dot
-    local unit u
-    local group g=CreateGroup()
-    call SaveBoolean(udg_BY_Timers,k,78115,true)
-    // Native primary base is 1 before armor; subtract it from the scripted part.
-    call UnitDamageTarget(turret,primary,raw-1.00,false,false,ATTACK_TYPE_MELEE,DAMAGE_TYPE_NORMAL,WEAPON_TYPE_WHOKNOWS)
-    call GroupEnumUnitsInRange(g,tx,ty,450.00,null)
-    loop
-        set u=FirstOfGroup(g)
-        exitwhen u==null
-        call GroupRemoveUnit(g,u)
-        if u!=primary and GetWidgetLife(u)>0.405 and IsUnitEnemy(u,GetOwningPlayer(turret)) and not IsUnitType(u,UNIT_TYPE_DEAD) then
-            set x=GetUnitX(u)-tx
-            set y=GetUnitY(u)-ty
-            set dist2=x*x+y*y
-            set dot=x*dx+y*dy
-            if dist2<=202500.00 and (dist2<0.01 or (len2>0.01 and dot>0.00 and dot*dot>=0.75*dist2*len2)) then
-                call UnitDamageTarget(turret,u,raw,false,false,ATTACK_TYPE_MELEE,DAMAGE_TYPE_NORMAL,WEAPON_TYPE_WHOKNOWS)
-            endif
-        endif
-    endloop
-    call DestroyGroup(g)
-    call RemoveSavedBoolean(udg_BY_Timers,k,78115)
-    call DisplayTimedTextToPlayer(GetOwningPlayer(h),0,0,40,"QA flame hit raw "+R2S(raw)+" time "+R2S(udg_BY_Clock))
-    set u=null
-    set g=null
-endfunction
 // QA attack draft: normal physical base attack plus separate agility damage event.
 // Two damage events may interact differently with damage shields; not production ready.
 function TV_TurretDamaged takes nothing returns nothing
@@ -226,16 +310,18 @@ function TV_TurretDamaged takes nothing returns nothing
     local integer k=GetHandleId(turret)
     local unit h=LoadUnitHandle(udg_BY_Timers,k,78112)
     local real bonus
-    if turret!=null and h!=null and not LoadBoolean(udg_BY_Timers,k,78115) and LoadUnitHandle(udg_BY_Timers,k,78113)==victim and LoadReal(udg_BY_Timers,k,78114)>=udg_BY_Clock and GetEventDamage()>0.00 then
-        call RemoveSavedHandle(udg_BY_Timers,k,78113)
-        call RemoveSavedReal(udg_BY_Timers,k,78114)
+    if turret!=null and h!=null then
+        // AGENT-2: flame damage comes ONLY from TV_TurretFlamePulse. A native
+        // or zero-value attack event must never produce a second flame hit.
         if LoadInteger(udg_BY_Timers,k,78122)==3 then
-            call TV_TurretFlameHit(turret,victim,h)
             set h=null
             set turret=null
             set victim=null
             return
         endif
+        if not LoadBoolean(udg_BY_Timers,k,78115) and LoadUnitHandle(udg_BY_Timers,k,78113)==victim and LoadReal(udg_BY_Timers,k,78114)>=udg_BY_Clock and GetEventDamage()>0.00 then
+        call RemoveSavedHandle(udg_BY_Timers,k,78113)
+        call RemoveSavedReal(udg_BY_Timers,k,78114)
         set bonus=0.20*I2R(GetHeroAgi(h,true))
         if LoadInteger(udg_BY_Timers,k,78122)==2 then
             set bonus=0.60*I2R(GetHeroAgi(h,true))
@@ -249,6 +335,7 @@ function TV_TurretDamaged takes nothing returns nothing
             call DisplayTimedTextToPlayer(GetOwningPlayer(h),0,0,40,"QA hp immediately after bonus "+R2S(GetWidgetLife(victim)))
         endif
         call RemoveSavedBoolean(udg_BY_Timers,k,78115)
+        endif
     endif
     set h=null
     set turret=null
@@ -296,6 +383,7 @@ function TV_TurretAttack takes nothing returns nothing
     if LoadUnitHandle(udg_BY_Timers,k,78112)!=null and IsUnitEnemy(victim,GetOwningPlayer(turret)) then
         call SaveUnitHandle(udg_BY_Timers,k,78113,victim)
         call SaveReal(udg_BY_Timers,k,78114,udg_BY_Clock+2.00)
+        if LoadInteger(udg_BY_Timers,k,78122)!=3 then
         call SaveReal(udg_BY_Timers,vk,78119,udg_BY_Clock+4.00)
         if LoadTriggerHandle(udg_BY_Timers,vk,78116)==null then
             set tr=CreateTrigger()
@@ -307,6 +395,7 @@ function TV_TurretAttack takes nothing returns nothing
             call SaveUnitHandle(udg_BY_Timers,GetHandleId(watch),0,victim)
             call SaveInteger(udg_BY_Timers,GetHandleId(watch),1,vk)
             call TimerStart(watch,1.00,true,function TV_TurretWatchTick)
+        endif
         endif
     endif
     set tr=null
@@ -404,7 +493,7 @@ function TV_QAFlameConeProbe takes nothing returns nothing
     loop
         exitwhen i>5
         set u=LoadUnitHandle(udg_BY_Timers,k,1+i)
-        call DisplayTimedTextToPlayer(GetOwningPlayer(h),0,0,50,"QA cone target "+I2S(i)+" hp "+R2S(GetWidgetLife(u))+" x "+R2S(GetUnitX(u)-GetUnitX(turret))+" y "+R2S(GetUnitY(u)-GetUnitY(turret)))
+        call DisplayTimedTextToPlayer(GetOwningPlayer(h),0,0,50,"QA cone target "+I2S(i)+" hp "+R2S(GetWidgetLife(u))+" events "+I2S(LoadInteger(udg_BY_Timers,GetHandleId(u),78130))+" x "+R2S(GetUnitX(u)-GetUnitX(turret))+" y "+R2S(GetUnitY(u)-GetUnitY(turret)))
         set i=i+1
     endloop
     call FlushChildHashtable(udg_BY_Timers,k)
@@ -413,6 +502,27 @@ function TV_QAFlameConeProbe takes nothing returns nothing
     set turret=null
     set h=null
     set t=null
+endfunction
+// AGENT-2 QA: journal every damage event on a QA dummy, including zero-value
+// native events. Warcraft III 1.26 common.j defines only EVENT_UNIT_DAMAGED
+// (a per-unit unitevent); EVENT_PLAYER_UNIT_DAMAGED does not exist in 1.26.
+function TV_QAFlameDamageEvent takes nothing returns nothing
+    local unit v=GetTriggerUnit()
+    local unit s=GetEventDamageSource()
+    local integer vk
+    if v!=null and (GetUnitTypeId(v)=='tvDT' or GetUnitTypeId(v)=='tvDA') then
+        set vk=GetHandleId(v)
+        call SaveInteger(udg_BY_Timers,vk,78130,LoadInteger(udg_BY_Timers,vk,78130)+1)
+        call DisplayTimedTextToPlayer(GetLocalPlayer(),0,0,45,"QA dmg id "+I2S(LoadInteger(udg_BY_Timers,vk,78117))+" val "+R2S(GetEventDamage())+" src "+I2S(GetUnitTypeId(s))+" t "+R2S(udg_BY_Clock))
+    endif
+    set v=null
+    set s=null
+endfunction
+function TV_QARegisterDummyDamage takes unit u returns nothing
+    local trigger tr=CreateTrigger()
+    call TriggerRegisterUnitEvent(tr,u,EVENT_UNIT_DAMAGED)
+    call TriggerAddAction(tr,function TV_QAFlameDamageEvent)
+    set tr=null
 endfunction
 function TV_QATurretCommand takes nothing returns nothing
     local player p=GetTriggerPlayer()
@@ -493,6 +603,14 @@ function TV_QATurretCommand takes nothing returns nothing
             endif
             call PauseUnit(u,true)
             call SaveUnitHandle(udg_BY_Timers,GetHandleId(probe),6,u)
+            set i=1
+            loop
+                exitwhen i>6
+                set u=LoadUnitHandle(udg_BY_Timers,GetHandleId(probe),1+i)
+                call SaveInteger(udg_BY_Timers,GetHandleId(u),78130,0)
+                call TV_QARegisterDummyDamage(u)
+                set i=i+1
+            endloop
             call PauseUnit(h,true)
             call IssueTargetOrder(LoadUnitHandle(udg_BY_Timers,GetHandleId(probe),1),"attack",LoadUnitHandle(udg_BY_Timers,GetHandleId(probe),2))
             call TimerStart(probe,2.50,false,function TV_QAFlameConeProbe)
