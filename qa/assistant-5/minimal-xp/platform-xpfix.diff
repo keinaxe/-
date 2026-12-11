@@ -1,0 +1,29 @@
+--- /dev/fd/63	2026-12-11 16:34:06.202170477 +0000
++++ /dev/fd/62	2026-12-11 16:34:06.202170477 +0000
+@@ -4679,23 +4679,9 @@
+ endfunction
+ 
+ function CD_HeroWaveProgress takes nothing returns nothing
+-    local integer i = 1
+-    local integer floorLevel = 2 * udg_WaveNumber + 2
+-    local unit h
+-    if floorLevel > 100 then
+-        set floorLevel = 100
+-    endif
+-    loop
+-        exitwhen i > 8
+-        set h = udg_Hero[i]
+-        if h != null then
+-            if CD_IsNewHero(h) and GetHeroLevel(h) < floorLevel then
+-                call SetHeroLevel(h, floorLevel, true)
+-            endif
+-        endif
+-        set i = i + 1
+-    endloop
+-    set h = null
++    // QA: forced minimum-level raise after a wave disabled.
++    // Levels now come from normal experience only. Nothing else is changed.
++    return
+ endfunction
+ 
+ // Applies separate bonus magic damage to living enemy non-buildings.
