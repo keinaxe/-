@@ -52,9 +52,10 @@ function TV_AirMarker takes integer k, real x, real y returns nothing
     set line=null
 endfunction
 
-// Физический урон должен проходить по магиммунным боссам и по целям,
-// которых TL_Valid отсекает только из-за иммунитета. Структуры по-прежнему
-// исключены (по контракту R бьёт «врагов», здания не уточнены — вопрос владельцу).
+// РЕШЕНИЕ ПОЛЬЗОВАТЕЛЯ (2026-12-11): R бьёт и ВРАЖЕСКИЕ ЗДАНИЯ в радиусе.
+// Урон физический (DAMAGE_TYPE_NORMAL) — не зависит от магиммунности, поэтому
+// UnitType MAGIC_IMMUNE не фильтруется. Союзные цели и свои здания отсекаются
+// проверкой IsUnitEnemy. Живость обязательна: трупы и разрушенные здания не цель.
 function TV_AirValid takes unit c, unit u returns boolean
     if c==null or u==null then
         return false
@@ -63,9 +64,6 @@ function TV_AirValid takes unit c, unit u returns boolean
         return false
     endif
     if not IsUnitEnemy(u,GetOwningPlayer(c)) then
-        return false
-    endif
-    if IsUnitType(u,UNIT_TYPE_STRUCTURE) then
         return false
     endif
     return true
