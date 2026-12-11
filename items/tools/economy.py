@@ -248,6 +248,23 @@ def specials(w):
     return (1, 3)
 
 
+def trait4_bonus(w, humans=1):
+    """Ожидаемый бонус trait4 за волну — только для специальных мобов.
+
+    Верифицировано по war3map.j (Trig_CreepDies_03, строка 11757):
+    trait4 = +25% (gold/4) применяется ТОЛЬКО к специальным моб-types (q0xx).
+    Регулярные (nW01) и элитные (nE01) имеют trait=0 — без бонуса.
+
+    - специальных в волне: GetRandomInt(1,3) → среднее 2 (строка 11574);
+    - trait каждого специального: GetRandomInt(1,4) → P(trait4)=1/4 (строка 1951);
+    - бонус: +25% от боунти специального (base = 5+волна, rank 0/1).
+    """
+    base = bounties(w)
+    specials_avg = 2.0          # среднее GetRandomInt(1,3)
+    p_trait4 = 1.0 / 4.0        # GetRandomInt(1,4)
+    return specials_avg * p_trait4 * max(1, base // 4)
+
+
 def wave_income(w, humans=1, all_kills_to_hero=True):
     """Доход волны в золоте.
 
@@ -259,16 +276,12 @@ def wave_income(w, humans=1, all_kills_to_hero=True):
     e = min(wave_elites(w), n)
     base = bounties(w)
     elite = bounties(w, 2)      # элита карты = ранг 2
-    # специальные: доля в [1..3] от n, средний trait = 2.5 => 3/5 шанс trait==4 (+25%)
-    s_min, s_max = specials(w)
-    s_avg = (s_min + s_max) / 2.0
-    frac_trait4 = 1.0 / 5.0
     normal = max(0, n - e)
     mob = normal * base + e * elite
     if not all_kills_to_hero:
         mob *= 0.0
-    # надбавка trait==4 у обычных и специальных
-    bonus_trait4 = (normal * frac_trait4) * max(1, base // 4) * (s_avg / n if n else 0)
+    # бонус trait4 — только на специальные моб (верифицировано по JASS, trait4_bonus)
+    bonus_trait4 = trait4_bonus(w, humans)
     treasure = 50                                   # CD_TreasureDeath, каждому
     clear = 0 if w == 50 else 100                   # Trig_CreepDies_03
     return {
@@ -333,7 +346,9 @@ def personal_income(w, humans=1, kill_share=1.0):
     base = bounties(w)
     elite = bounties(w, 2)
     normal = max(0, n - e)
-    mob = (normal * base + e * elite) * (1 + 0.25 / 5.0) * kill_share
+    # trait4 бонус только на специальные моб (верифицировано по JASS);
+    # общая добыча мобов делится по kill_share (идёт только убийце).
+    mob = (normal * base + e * elite + trait4_bonus(w, humans)) * kill_share
     clear = 0 if w == 50 else 100
     treasure = 50.0 * treasure_spawn(w)
     return {'wave': w, 'creatures': n, 'elites': e,
@@ -352,7 +367,9 @@ def team_income(w, humans=1):
     base = bounties(w)
     elite = bounties(w, 2)
     normal = max(0, n - e)
-    mob_total = (normal * base + e * elite) * (1 + 0.25 / 5.0)
+    # trait4 бонус только на специальные моб (верифицировано по JASS);
+    # командная добыча мобов — сумма по убийцам (не зависит от распределения).
+    mob_total = normal * base + e * elite + trait4_bonus(w, humans)
     clear_each = 0 if w == 50 else 100
     treasure_each = 50.0 * treasure_spawn(w)
     return {'wave': w, 'mob_total': mob_total,
