@@ -400,7 +400,8 @@ class TestTooltipMatchesModel(unittest.TestCase):
         """Старые числа из data/recipes.json не должны попадать в тултип."""
         import texts as TX
         import json as _json
-        rec = _json.load(open(os.path.join(B.DATA, 'recipes.json')))
+        with open(os.path.join(B.DATA, 'recipes.json'), encoding='utf-8') as f:
+            rec = _json.load(f)
         for rid in list(B.RECIPES)[:10]:
             old = rec.get(rid, {}).get('desc', '')
             new = TX.tooltip_body(rid)

@@ -93,7 +93,8 @@ def build(src=None, out=None, expect_sha=None, verbose=True):
 
 def _build_impl(SRC, OUT, verbose):
 
-    _a_raw = open(SRC, 'rb').read()
+    with open(SRC, 'rb') as _f:
+        _a_raw = _f.read()
     _a_off = 512 if _a_raw[:4] == b'HM3W' else 0
     a = MpqReader(_a_raw[_a_off:])
     RAW = {}
@@ -494,10 +495,10 @@ def _build_impl(SRC, OUT, verbose):
     RAW['war3map.j'] = J.encode('utf-8', errors='surrogateescape')
 
     # ---------- сохранение промежуточного результата ----------
-    json.dump({'NEW_AB': {'%s|%s' % k: v for k, v in NEW_AB.items()},
-               'SPEC': SPEC, 'RECIPE_COST': RECIPE_COST,
-               'SHOPS': new_items}, open(os.path.join(B.DATA, 'apply-meta.json'), 'w'),
-              ensure_ascii=False, indent=1)
+    with open(os.path.join(B.DATA, 'apply-meta.json'), 'w', encoding='utf-8') as f:
+        json.dump({'NEW_AB': {'%s|%s' % k: v for k, v in NEW_AB.items()},
+                   'SPEC': SPEC, 'RECIPE_COST': RECIPE_COST,
+                   'SHOPS': new_items}, f, ensure_ascii=False, indent=1)
 
     w = MpqWriter()
     for n, d in RAW.items():
@@ -509,7 +510,8 @@ def _build_impl(SRC, OUT, verbose):
     if '(listfile)' not in RAW:
         w.add('(listfile)', lf_text.encode('latin1'))
     print('файлов в карте:', len(names))
-    RAWR = open(SRC,'rb').read()
+    with open(SRC, 'rb') as _f:
+        RAWR = _f.read()
     src = MpqReader(RAWR)
     cnt=0; raw_copy=0; skipped=[]
     for name in names:

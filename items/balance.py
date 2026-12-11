@@ -41,7 +41,8 @@ OUT_MAP = os.environ.get('ITEMS_OUT_MAP')        # путь к результа�
 
 
 def _load(name):
-    return json.load(open(os.path.join(DATA, name), encoding='utf-8'))
+    with open(os.path.join(DATA, name), encoding='utf-8') as f:
+        return json.load(f)
 
 
 ITEMS = _load('items.json')
