@@ -6,7 +6,23 @@
 
 Запуск:
     python3 build_qa_stream.py <base.w3x> <war3map.j> <module.j> <out.w3x>
+                               [--base-sha256=<hex>] [--allow-base-mismatch]
+                               [--force] [--nocompress]
+
+Защита исходников:
+    --base-sha256=<hex>   ожидаемый SHA-256 базы; расхождение = отказ (код 3)
+    --allow-base-mismatch разрешить несовпадение SHA (осознанно)
+    --force               разрешить перезапись существующего вывода
+    --nocompress          не сжимать (диагностика и сравнение)
+
+Без --force вывод не перезаписывается. Отказ также, если вывод совпадает
+с любым входом по пути ИЛИ по (dev, inode) — hardlink realpath не ловит.
+Запись атомарная: данные пишутся в <out>.part, затем os.replace.
+
+Коды возврата: 0 успех, 2 неверные аргументы, 3 отказ защиты путей/SHA,
+4 изменилась идентичность входа, 5 изменилось содержимое базы.
 """
+import hashlib
 import os
 import shutil
 import struct
@@ -25,6 +41,62 @@ MPQ_FILE_IMPLODE = 0x00000100
 
 HEADER_LEN = 512
 SECTOR = 4096
+
+
+class GuardError(Exception):
+    """Нарушение защиты путей или целостности исходников."""
+
+
+def file_identity(path):
+    """(устройство, inode) — ловит hardlink на тот же файл, чего realpath не видит."""
+    st = os.stat(path)
+    return (st.st_dev, st.st_ino)
+
+
+def protected_identities(paths):
+    """Набор идентичностей файлов, которые нельзя затронуть: base, jass, module."""
+    ids = set()
+    for p in paths:
+        real = os.path.realpath(p)
+        ids.add(file_identity(real))
+    return ids
+
+
+def assert_safe_output(out_path, input_paths, allow_existing=False):
+    """Отказ, если вывод совпадает с входом (по пути ИЛИ по inode), либо уже существует."""
+    out_real = os.path.realpath(out_path)
+    for p in input_paths:
+        p_real = os.path.realpath(p)
+        if out_real == p_real:
+            raise GuardError('вывод совпадает с входом по пути: %s' % p)
+        if os.path.exists(out_real) and os.path.exists(p_real):
+            if file_identity(out_real) == file_identity(p_real):
+                raise GuardError('вывод указывает на тот же файл (hardlink), что и вход: %s' % p)
+    if os.path.isdir(out_real):
+        raise GuardError('вывод — существующий каталог: %s' % out_real)
+    if os.path.lexists(out_real) and not allow_existing:
+        raise GuardError('вывод уже существует, перезапись запрещена: %s' % out_real)
+
+
+def sha256_of(path, chunk=1 << 20):
+    h = hashlib.sha256()
+    with open(path, 'rb') as fh:
+        while True:
+            block = fh.read(chunk)
+            if not block:
+                break
+            h.update(block)
+    return h.hexdigest()
+
+
+def check_base_sha(base, expected_sha, allow_mismatch=False):
+    """Сверка базы с ожидаемым SHA-256. Без --allow-base-mismatch расхождение — ошибка."""
+    if not expected_sha:
+        return sha256_of(base)
+    actual = sha256_of(base)
+    if actual != expected_sha.lower() and not allow_mismatch:
+        raise GuardError('SHA базы не совпал: ожидался %s, фактический %s' % (expected_sha, actual))
+    return actual
 
 
 def prepare_files(base, jass, module, workdir):
@@ -190,7 +262,11 @@ def write_mpq(raw_head, files, out_path, hash_table_size=1024, compress=True):
     header = struct.pack('<4sIIHHIIII', b'MPQ\x1a', 32, archive_size, 0, 3,
                          hash_off, block_off, hash_table_size, len(files))
 
-    with open(out_path, 'wb') as out:
+    tmp_path = out_path + '.part'
+    if os.path.lexists(tmp_path):
+        os.unlink(tmp_path)
+    out = open(tmp_path, 'wb')
+    if True:
         out.write(raw_head)
         base = out.tell()
         out.write(header)
@@ -211,14 +287,36 @@ def write_mpq(raw_head, files, out_path, hash_table_size=1024, compress=True):
                 out.write(struct.pack('<%dI' % (n + 1), *table))
                 with open(f['path'], 'rb') as src:
                     shutil.copyfileobj(src, out, 1 << 20)
+    out.close()
+    os.replace(tmp_path, out_path)
 
 
 def main():
-    if len(sys.argv) != 5:
+    args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    if len(args) != 4:
         print(__doc__)
         return 2
-    base, jass, module, out = sys.argv[1:5]
+    base, jass, module, out = args
     compress = '--nocompress' not in sys.argv
+    force = '--force' in sys.argv
+    allow_mismatch = '--allow-base-mismatch' in sys.argv
+
+    expected = os.environ.get('QA_BASE_SHA256', '').strip()
+    for flag in sys.argv[1:]:
+        if flag.startswith('--base-sha256='):
+            expected = flag.split('=', 1)[1].strip()
+
+    # ЗАЩИТА: вывод не должен совпадать ни с одним входом и не должен существовать
+    try:
+        assert_safe_output(out, [base, jass, module], allow_existing=force)
+        base_sha = check_base_sha(base, expected, allow_mismatch=allow_mismatch)
+    except GuardError as exc:
+        print('ОТКАЗ: %s' % exc, file=sys.stderr)
+        return 3
+    print('база sha256:', base_sha)
+
+    before = protected_identities([base, jass, module])
+
     workdir = tempfile.mkdtemp(prefix="qa-build-", dir="/home/user")
     try:
         raw_head, files, raw_copied = prepare_files(base, jass, module, workdir)
@@ -227,6 +325,15 @@ def main():
         print('готово:', out, os.path.getsize(out), 'байт')
     finally:
         shutil.rmtree(workdir, ignore_errors=True)
+
+    # Контроль после сборки: исходники не изменились
+    after = protected_identities([base, jass, module])
+    if before != after:
+        print('ОТКАЗ: идентичность входных файлов изменилась во время сборки', file=sys.stderr)
+        return 4
+    if sha256_of(base) != base_sha:
+        print('ОТКАЗ: содержимое базы изменилось во время сборки', file=sys.stderr)
+        return 5
     return 0
 
 
