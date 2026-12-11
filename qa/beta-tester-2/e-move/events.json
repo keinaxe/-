@@ -1,0 +1,1 @@
+[{"time": 10.005215800999395, "input": ["keydown", "e", "sleep", ".2", "keyup", "e"]}, {"time": 12.00516605499979, "input": ["mousemove", "680", "300", "sleep", ".4", "click", "3"]}, {"time": 14.000153406999743, "input": ["mousemove", "770", "330", "sleep", ".4", "click", "3"]}]
