@@ -382,6 +382,22 @@ class TestTooltipMatchesModel(unittest.TestCase):
             for leaf in leaves(rid):
                 self.assertIn(leaf, where, '%s: %s нет в лавках' % (rid, B.name_of(leaf)))
 
+    def test_single_craft_cost_formula(self):
+        """Стоимость сборки считается в ОДНОМ месте: texts.craft_cost.
+
+        Регрессия: раньше в tools/economy.py была своя простая формула,
+        и таблицы в документации расходились с подсказками в игре.
+        """
+        import sys as _sys
+        _sys.path.insert(0, os.path.join(HERE, 'tools'))
+        import economy as E
+        import texts as TX
+        for rid in B.RECIPES:
+            self.assertEqual(E.craft_cost(rid), TX.craft_cost(rid), rid)
+        src = open(os.path.join(HERE, 'tools', 'economy.py'), encoding='utf-8').read()
+        self.assertNotIn('return sum(B.price_of(c) for c in comps)', src,
+                         'в economy.py появилась вторая формула стоимости')
+
     def test_scroll_costs_included(self):
         """Стоимость сборки включает свитки всей цепочки, не только своего."""
         import texts as TX

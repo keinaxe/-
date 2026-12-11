@@ -88,6 +88,17 @@ def main(argv):
     for (rank, trait), codes in sorted(ranks.items()):
         print('  ранг %d, trait %d: %2d типов' % (rank, trait, len(codes)))
 
+    if '--afford' in argv:
+        import balance as B
+        print('%-6s %-24s %7s %7s %6s' % ('рецепт', 'предмет', 'сборка', 'волна', '100%'))
+        for rid in sorted(B.RECIPES):
+            w100, tot = waves_to_afford(rid, 1.0)
+            w60, _ = waves_to_afford(rid, 0.6)
+            print('%-6s %-24s %7d %7s %6s'
+                  % (rid, B.name_of(B.RECIPES[rid][0])[:24],
+                     __import__('texts').craft_cost(rid), w100, w60))
+        return 0
+
     if '--check-wave1' in argv:
         r = wave1_check()
         print('наблюдение (Бета-тестер 2): %d -> %d' % (r['start'], r['observed']))
@@ -145,6 +156,18 @@ def wave_floor_level(w, cap=100):
     Это принудительный SetHeroLevel, а не накопление XP.
     """
     return min(2 * w + 2, cap)
+
+
+def waves_to_afford(recipe_id, kill_share=1.0, waves=50):
+    """С какой волны накоплений хватает на рекурсивную сборку предмета."""
+    import texts as TX
+    need = TX.craft_cost(recipe_id)
+    total = 0
+    for r in (expected_wave_income(w, 1, kill_share) for w in range(1, waves + 1)):
+        total += r['total']
+        if total >= need:
+            return r['wave'], int(total)
+    return None, int(total)
 
 
 def wave1_check():
@@ -223,14 +246,13 @@ def cumulative(waves=50, humans=1):
 
 
 def craft_cost(recipe_id):
-    """Реальная стоимость сборки: igol компонентов + цена свитка.
+    """РЕКУРСИВНАЯ стоимость сборки — единый источник истины в texts.craft_cost.
 
-    Результаты рецептов в лавках НЕ продаются (0 из 49 в usei), поэтому
-    купить предмет за его igol нельзя — только собрать по компонентам.
+    Здесь намеренно нет своей реализации: раньше было две формулы
+    (простая и рекурсивная), и таблицы расходились.
     """
-    import balance as B
-    _res, comps, _b, _e = B.RECIPES[recipe_id]
-    return sum(B.price_of(c) for c in comps) + B.recipe_cost_of(recipe_id)
+    import texts as TX
+    return TX.craft_cost(recipe_id)
 
 
 def markup_table():
