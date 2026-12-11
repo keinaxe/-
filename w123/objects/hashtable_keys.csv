@@ -1,0 +1,21 @@
+system;owner_table;owner_key;child_keys;meaning
+poison_w3;udg_BY_Timers;GetHandleId(victim);78300+pid (78301..78308);timer reference for that victim/player
+poison_w3;udg_BY_Timers;GetHandleId(timer);0;owner unit
+poison_w3;udg_BY_Timers;GetHandleId(timer);1;victim unit
+poison_w3;udg_BY_Timers;GetHandleId(timer);2;victim handle id
+poison_w3;udg_BY_Timers;GetHandleId(timer);3;player id + 1
+poison_w3;udg_BY_Timers;GetHandleId(timer);5;damage per pulse
+poison_w3;udg_BY_Timers;GetHandleId(timer);6;texttag
+poison_w3;udg_BY_Timers;GetHandleId(timer);7;attached effect
+poison_w3;udg_BY_Timers;GetHandleId(timer);10;step counter (0.1 s)
+poison_w3;udg_BY_Timers;GetHandleId(timer);11;deadline in steps
+fire_w2;udg_BY_Timers;GetHandleId(timer);0;owner unit
+fire_w2;udg_BY_Timers;GetHandleId(timer);1..2;x, y
+fire_w2;udg_BY_Timers;GetHandleId(timer);3;damage per pulse
+fire_w2;udg_BY_Timers;GetHandleId(timer);4;pulse index
+fire_w2;udg_BY_Timers;GetHandleId(timer);10..14;five fire effects
+ice_w1;udg_BY_Timers;-;-;no state stored
+reserved_talisra;udg_BY_Timers;victim;71100..71400+pid;NOT used by W1-W3
+reserved_w4;udg_BY_Timers;various;78410..78531;other task
+reserved_w5;udg_BY_Timers;various;78539..78783;other task
+reserved_turrets;udg_BY_Timers;various;78100..78123;other task

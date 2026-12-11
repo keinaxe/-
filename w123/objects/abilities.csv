@@ -1,0 +1,7 @@
+rawcode;base;target_type;allowed_targets;cast_range;mana_cost;cooldown;max_level;icon;disbtn;note
+TW01;AHtb (проверить в редакторе);point;ground,enemy,air;700;80;12;20;BTNTW01;DISBTNTW01;урон считает JASS, поля DataX не используются
+TW02;AHtb (та же база, что у W4/W5);point;ground,enemy,air;700;80;14;20;BTNTW02;DISBTNTW02;зона 4 с, 4 импульса
+TW03;AHtb (та же база);point;ground,enemy,air;700;80;12;20;BTNTW03;DISBTNTW03;DoT 5 импульсов, продление срока
+TRW1;AHtb скрытая;none;;0;0;0;20;;;источник ранга для GetUnitAbilityLevel(h,'TRW1')
+TVIS;Aslo;unit;enemy;600;0;0;1;;;−30% скорости, 3.0 с, используется dummy nDU1
+TVIC;ACri;unit;enemy;600;0;0;1;;;только QA-сравнение, в продакшн-ветке не подключать

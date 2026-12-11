@@ -1,0 +1,3 @@
+rawcode;base;scale;shadow;collision;speed;abilities;note
+tvAB;hfoo (проверить модель снаряда);0.40;off;0;0;;снаряд общего полёта TV_GrenadeLaunch, удаляется после попадания
+nDU1;УЖЕ В КАРТЕ;;;0;0;Aloc+TVIS;;не пересоздавать; принадлежит карте
