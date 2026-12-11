@@ -98,9 +98,12 @@ def main(argv):
             print('%8d %14.0f %14.0f'
                   % (h, personal_total(50, h, 1.0 / h), team_total(50, h)))
         print()
-        lb = lower_bound_bonuses(8)
-        print('нижняя граница на команду: %.0f (на игрока %.0f)'
-              % (lb['total'], lb['total'] / 8))
+        g = guaranteed_income(8)
+        print('гарантировано (только волны, без казначея): %.0f команде, %.0f на игрока'
+              % (g['clear_team'], g['clear_each']))
+        t = treasure_expected(8)
+        print('казначей: ожидание %.0f на игрока при допущении «убит» — НЕ гарантия'
+              % t['each'])
         print()
         print('сценарии 8 игроков:')
         for label, share in (('равное деление', 1.0 / 8), ('все одному', 1.0)):
@@ -380,11 +383,31 @@ def check_consistency(humans=8, waves=50):
             'ok': abs(one * humans - team) < 1e-6}
 
 
-def lower_bound_bonuses(humans=8, waves=50):
-    """Нижняя граница: только гарантированные бонусы, без мобов вовсе."""
-    clear = 100 * (waves - 1) * humans          # 50-я волна без бонуса
-    treasure = 50.0 * sum(treasure_spawn(w) for w in range(1, waves + 1)) * humans
-    return {'clear': clear, 'treasure': treasure, 'total': clear + treasure}
+def guaranteed_income(humans=8, waves=50):
+    """ГАРАНТИРОВАННЫЙ минимум: ТОЛЬКО выплаты за пройденные волны.
+
+    100 каждому игроку за каждую отбитую волну, кроме 50-й (там бонуса нет).
+    Ни мобы, ни казначей сюда НЕ входят: казначей появляется случайно (20 %),
+    и его убийство не гарантировано.
+    """
+    clear_each = 100 * (waves - 1)          # 49 пройденных волн
+    return {'clear_each': clear_each, 'clear_team': clear_each * humans,
+            'players': humans, 'waves': waves}
+
+
+def treasure_expected(humans=8, waves=50, p_killed=1.0):
+    """ОЖИДАНИЕ от казначея — условная оценка, НЕ гарантия.
+
+    Разделены три вероятности:
+      P(появился) = 20 % на волнах, не кратных 5;
+      P(убит | появился) = p_killed (параметр; при побеге награды нет);
+      награда 50 КАЖДОМУ игроку при убийстве.
+    """
+    spawn = sum(treasure_spawn(w) for w in range(1, waves + 1))
+    each = 50.0 * spawn * p_killed
+    return {'spawn_waves': spawn, 'p_killed_given_spawn': p_killed,
+            'each': each, 'team': each * humans,
+            'note': 'условная оценка, не гарантия'}
 
 
 if __name__ == '__main__':

@@ -394,7 +394,8 @@ class TestTooltipMatchesModel(unittest.TestCase):
         import texts as TX
         for rid in B.RECIPES:
             self.assertEqual(E.craft_cost(rid), TX.craft_cost(rid), rid)
-        src = open(os.path.join(HERE, 'tools', 'economy.py'), encoding='utf-8').read()
+        with open(os.path.join(HERE, 'tools', 'economy.py'), encoding='utf-8') as f:
+            src = f.read()
         self.assertNotIn('return sum(B.price_of(c) for c in comps)', src,
                          'в economy.py появилась вторая формула стоимости')
 
@@ -436,21 +437,44 @@ class TestTeamEconomy(unittest.TestCase):
             r = E.check_consistency(humans)
             self.assertTrue(r['ok'], '%d игроков: %r' % (humans, r))
 
-    def test_lower_bound_bonuses(self):
-        """Гарантированные бонусы: 100 за волну каждому + 50 за казначея каждому."""
-        E = self._econ()
-        lb = E.lower_bound_bonuses(8)
-        self.assertEqual(lb['clear'], 100 * 49 * 8)      # 50-я волна без бонуса
-        self.assertGreater(lb['treasure'], 0)
-        self.assertEqual(lb['total'], lb['clear'] + lb['treasure'])
+    def test_guaranteed_income_only_wave_payouts(self):
+        """ГАРАНТИРОВАН только бонус за волну: 49 x 100 каждому.
 
-    def test_personal_never_below_bonuses(self):
-        """Личный доход одного игрока не может быть меньше его гарантированных бонусов."""
+        Казначей случаен и его убийство не гарантировано — в минимум НЕ входит.
+        """
+        E = self._econ()
+        g = E.guaranteed_income(8)
+        self.assertEqual(g['clear_each'], 4900)
+        self.assertEqual(g['clear_team'], 39200)
+        self.assertNotIn('treasure', g)
+
+    def test_treasure_is_expectation_not_guarantee(self):
+        """Казначей: ожидание при явном допущении о убийстве, не гарантия."""
+        E = self._econ()
+        t_full = E.treasure_expected(8, p_killed=1.0)
+        t_zero = E.treasure_expected(8, p_killed=0.0)
+        self.assertEqual(t_zero['each'], 0.0)
+        self.assertAlmostEqual(t_full['each'], 50.0 * 8)   # 8 появлений x 50
+        self.assertIn('не гарантия', t_full['note'])
+        # 20% появлений только на волнах не кратных 5 -> 40 волн
+        self.assertAlmostEqual(t_full['spawn_waves'], 8.0)
+
+    def test_personal_never_below_guaranteed(self):
+        """Личный доход одного игрока >= его гарантированных выплат за волны."""
         E = self._econ()
         one = E.personal_total(50, 8, 1.0 / 8)
-        lb_one = E.lower_bound_bonuses(8)['total'] / 8
-        self.assertGreaterEqual(one, lb_one,
-                                'личный %f < бонусы %f' % (one, lb_one))
+        g_one = E.guaranteed_income(8)['clear_each']
+        self.assertGreaterEqual(one, g_one, 'личный %f < гарантия %f' % (one, g_one))
+
+    def test_treasure_spawn_kill_escape_separated(self):
+        """Появление, убийство и побег — разные величины, не смешивать."""
+        E = self._econ()
+        spawn = E.treasure_spawn(3)
+        self.assertAlmostEqual(spawn, 0.2)          # P(появился)
+        killed = E.treasure_expected(8, p_killed=0.5)['each']
+        self.assertAlmostEqual(killed, E.treasure_expected(8)['each'] / 2)
+        # при побеге награды нет
+        self.assertEqual(E.treasure_expected(8, p_killed=0.0)['each'], 0.0)
 
     def test_team_grows_with_players(self):
         """Командный фонд растёт с числом игроков (больше мобов и бонусов)."""
@@ -484,6 +508,31 @@ class TestTeamEconomy(unittest.TestCase):
         for w in (5, 10, 15, 50):
             self.assertEqual(E.treasure_spawn(w), 0.0, w)
         self.assertAlmostEqual(E.treasure_spawn(3), 0.2)
+
+
+class TestShopAssortment(unittest.TestCase):
+    """Пользователь просил оставить магазины как есть.
+
+    Состав ассортимента обязан совпадать с базой; перестановка порядка
+    допустима, но должна быть видна в отчёте (SHOP-ASSORTMENT-DIFF.md).
+    """
+
+    def test_no_items_added_or_removed(self):
+        import sys as _sys
+        _sys.path.insert(0, os.path.join(HERE, 'tools'))
+        import shop_diff as SD
+        base = SD.shops(os.path.join(os.path.dirname(HERE), 'maps',
+                                     'Castle-Defense-current.w3x'))
+        # сравниваем с данными модели, а не со сборкой: сборка не нужна
+        import json as _json
+        meta = B._load('apply-meta.json')
+        shops = meta['SHOPS']
+        for code, lst in shops.items():
+            if code in base:
+                self.assertEqual(set(lst) - set(base[code]), set(),
+                                 '%s: добавлены %r' % (code, set(lst) - set(base[code])))
+                self.assertEqual(set(base[code]) - set(lst), set(),
+                                 '%s: пропали %r' % (code, set(base[code]) - set(lst)))
 
 
 class TestImportHasNoSideEffects(unittest.TestCase):
