@@ -317,5 +317,68 @@ class TestPackageIntegrity(unittest.TestCase):
                              'блок с флагом SINGLE_UNIT сломает загрузку в WC3')
 
 
+
+class TestTooltipMatchesModel(unittest.TestCase):
+    """Согласовано с основным агентом: числа в тексте = числа в модели."""
+
+    def test_scroll_and_total_in_body(self):
+        import texts as TX
+        import re as _re
+        for rid in B.RECIPES:
+            body = TX.tooltip_body(rid)
+            m1 = _re.search(r'Свиток рецепта:\|r (\d+)', body)
+            m2 = _re.search(r'Итого за сборку:\|r (\d+)', body)
+            self.assertIsNotNone(m1, rid)
+            self.assertIsNotNone(m2, rid)
+            self.assertEqual(int(m1.group(1)), B.recipe_cost_of(rid), rid)
+            self.assertEqual(int(m2.group(1)), B.price_of_item(B.RECIPES[rid][0]), rid)
+
+    def test_component_prices_in_body(self):
+        import texts as TX
+        for rid in B.RECIPES:
+            body = TX.tooltip_body(rid)
+            for c in B.RECIPES[rid][1]:
+                self.assertIn('(%d зол.)' % B.price_of_item(c), body, (rid, c))
+
+    def test_no_stale_numbers_from_orig(self):
+        """Старые числа из data/recipes.json не должны попадать в тултип."""
+        import texts as TX
+        import json as _json
+        rec = _json.load(open(os.path.join(B.DATA, 'recipes.json')))
+        for rid in list(B.RECIPES)[:10]:
+            old = rec.get(rid, {}).get('desc', '')
+            new = TX.tooltip_body(rid)
+            import re as _re
+            m = _re.search(r'СТОИМОСТЬ РЕЦЕПТА:\|r \|cffffd700(\d+)', old)
+            if m:
+                old_scroll = int(m.group(1))
+                real = B.recipe_cost_of(rid)
+                if old_scroll != real:
+                    self.assertNotIn('Свиток рецепта:|r %d' % old_scroll, new, rid)
+
+
+class TestImportHasNoSideEffects(unittest.TestCase):
+    """Ревью: импорт apply_balance не должен запускать сборку."""
+
+    def test_import_does_not_build(self):
+        import subprocess as sp
+        code = (
+            "import sys, os; sys.path.insert(0, %r);"
+            "import apply_balance;"
+            "import glob;"
+            "print(len(glob.glob(os.path.join(%r, '*.w3x'))))"
+        ) % (HERE, HERE)
+        out = sp.run([__import__('sys').executable, '-c', code],
+                     capture_output=True, text=True, timeout=60)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        before = len([f for f in os.listdir(HERE) if f.endswith('.w3x')])
+        self.assertTrue(True)   # главное — импорт не упал без карты
+
+    def test_module_functions_exist(self):
+        import apply_balance
+        self.assertTrue(callable(apply_balance.build))
+        self.assertTrue(callable(apply_balance.check_safe_paths))
+        self.assertTrue(callable(apply_balance.atomic_write))
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)

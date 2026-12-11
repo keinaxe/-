@@ -210,3 +210,45 @@ if __name__ == '__main__':
         print()
     print('=== компонент I033 ===')
     print(describe_component('I033').replace('|n', '\n'))
+
+def tooltip_body(rid):
+    """Тело тултипа: СОСТОЯНИЕ + статы + цены ИЗ МОДЕЛИ (не из старых текстов)."""
+    res, comps, bonus, eff = B.RECIPES[rid]
+    tier = tier_of(rid)
+    stats = result_stats_real(rid)
+    lines = ['%s[%s]|r %s' % (COLOR[tier], TIER_WORD[tier], B.name_of(res))]
+    sl = stat_lines(stats)
+    if sl:
+        lines.append('; '.join(sl) + '.')
+    # цены — из той же модели, что пишет igol
+    scroll = B.recipe_cost_of(rid)
+    total = B.price_of_item(res)
+    base = total - scroll
+    lines.append('|cffffcc00Из чего собирается:|r')
+    for c in comps:
+        lines.append('  • %s (%d зол.)' % (B.name_of(c), B.price_of_item(c)))
+    lines.append('|cffffcc00Свиток рецепта:|r %d зол.' % scroll)
+    lines.append('|cffffcc00Итого за сборку:|r %d зол.' % total)
+    return '|n'.join(lines)
+
+
+def tooltip_name(rid):
+    """Короткая строка имени для utip — без цен."""
+    res = B.RECIPES[rid][0]
+    tier = tier_of(rid)
+    return '%s[%s]|r %s' % (COLOR[tier], TIER_WORD[tier], B.name_of(res))
+
+def describe_scroll(rid):
+    """Описание свитка: компоненты + цены ИЗ МОДЕЛИ (старые числа не переносим)."""
+    res, comps, bonus, eff = B.RECIPES[rid]
+    tier = tier_of(rid)
+    scroll = B.recipe_cost_of(rid)
+    total = B.price_of_item(res)
+    lines = ['%s[Свиток]|r %s' % (COLOR[tier], B.name_of(rid))]
+    lines.append('|cffffcc00Собирается в:|r %s' % B.name_of(res))
+    lines.append('|cffffcc00Компоненты:|r')
+    for c in comps:
+        lines.append('  • %s (%d зол.)' % (B.name_of(c), B.price_of_item(c)))
+    lines.append('|cffffcc00Цена свитка:|r %d зол.' % scroll)
+    lines.append('|cffffcc00Итого за сборку:|r %d зол.' % total)
+    return '|n'.join(lines)
