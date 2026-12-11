@@ -1,0 +1,16 @@
+{
+  "case": "zeroNegOff",
+  "mode": 4,
+  "count": 5,
+  "weapon": [
+    -1,
+    1,
+    1
+  ],
+  "source_sha256": "f6fb1b594f1642b8318b199f92b9f367470ea279d3f94ca38542ffd7610dc0ad",
+  "draft_sha256": "dbc75e2878d1b6da342ec23cc114244288445cf0f8cb7736737759bf526af34f",
+  "full_jass_sha256": "2f977b63600eb06268224ee701186522c678f5a125a2ecb04c6f2e11abaa2b5c",
+  "units_sha256": "c91f0a8458999423a4937ee403c3c5495cd7c523dbff92957824da86fdf80f32",
+  "qa_map_sha256": "ff9d56ad340a755072561031bdccce5733310518b1cc1e38885c65b53de3bcf1",
+  "qa_map_bytes": 16083478
+}

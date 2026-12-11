@@ -1,0 +1,4498 @@
+[
+  {
+    "file": "r2-A.pld",
+    "sha256": "45f3a38a09dec844b82aa683eb3edbe4e4fc38064ee8d6ec66d787767cb263ad",
+    "normal_end": true,
+    "event_kinds": {
+      "BEGIN": 1,
+      "HERO": 1,
+      "TARGET": 5,
+      "TURRET": 1,
+      "ISSUE": 1,
+      "PULSE_AGE": 8,
+      "PULSE_SKIP": 8,
+      "BEFORE_CLEAN": 1,
+      "TARGET_END": 5,
+      "AFTER_CLEAN": 1,
+      "END": 1
+    },
+    "orders": [
+      {
+        "accepted": "false"
+      }
+    ],
+    "attacks": 0,
+    "damage_events": 0,
+    "positive": 0,
+    "zero": 0,
+    "negative": 0,
+    "call_attempts": 0,
+    "call_returns": 0,
+    "in_call_events": 0,
+    "outside_call_events": 0,
+    "in_call_values": {},
+    "outside_call_values": {},
+    "in_call_events_per_attempt": [],
+    "foreign_source_events": 0,
+    "ages": [
+      4.5,
+      5.5,
+      6.5,
+      7.5,
+      8.5,
+      9.5,
+      10.5,
+      11.5
+    ],
+    "pulse_end": [],
+    "before_clean": [
+      {
+        "events": "0",
+        "positive": "0",
+        "zero": "0",
+        "attacks": "0",
+        "calls": "0",
+        "leftover": "0",
+        "pulseRef": "true",
+        "lifeRef": "true",
+        "heroSlot": "true",
+        "heroSlotSaved": "true"
+      }
+    ],
+    "after_clean": [
+      {
+        "leftover": "0",
+        "pulseRef": "false",
+        "lifeRef": "false"
+      }
+    ],
+    "targets_end": [
+      {
+        "label": "1",
+        "hp": "5000.000",
+        "x": "1300.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "2",
+        "hp": "5000.000",
+        "x": "1302.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "3",
+        "hp": "5000.000",
+        "x": "1304.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "4",
+        "hp": "5000.000",
+        "x": "1306.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "5",
+        "hp": "5000.000",
+        "x": "1308.000",
+        "y": "2400.000"
+      }
+    ],
+    "mutations": [],
+    "snapshot_foreign_labels": 0
+  },
+  {
+    "file": "r2-B.pld",
+    "sha256": "f51e5921499324b2080dd646f576ad25a0f1527c2a00b6fedbbf0c44ce29d14a",
+    "normal_end": true,
+    "event_kinds": {
+      "BEGIN": 1,
+      "HERO": 1,
+      "TARGET": 5,
+      "TURRET": 1,
+      "ISSUE": 1,
+      "BEFORE_CLEAN": 1,
+      "TARGET_END": 5,
+      "AFTER_CLEAN": 1,
+      "END": 1
+    },
+    "orders": [
+      {
+        "accepted": "false"
+      }
+    ],
+    "attacks": 0,
+    "damage_events": 0,
+    "positive": 0,
+    "zero": 0,
+    "negative": 0,
+    "call_attempts": 0,
+    "call_returns": 0,
+    "in_call_events": 0,
+    "outside_call_events": 0,
+    "in_call_values": {},
+    "outside_call_values": {},
+    "in_call_events_per_attempt": [],
+    "foreign_source_events": 0,
+    "ages": [],
+    "pulse_end": [],
+    "before_clean": [
+      {
+        "events": "0",
+        "positive": "0",
+        "zero": "0",
+        "attacks": "0",
+        "calls": "0",
+        "leftover": "0",
+        "pulseRef": "true",
+        "lifeRef": "true",
+        "heroSlot": "true",
+        "heroSlotSaved": "true"
+      }
+    ],
+    "after_clean": [
+      {
+        "leftover": "0",
+        "pulseRef": "false",
+        "lifeRef": "false"
+      }
+    ],
+    "targets_end": [
+      {
+        "label": "1",
+        "hp": "5000.000",
+        "x": "1300.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "2",
+        "hp": "5000.000",
+        "x": "1302.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "3",
+        "hp": "5000.000",
+        "x": "1304.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "4",
+        "hp": "5000.000",
+        "x": "1306.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "5",
+        "hp": "5000.000",
+        "x": "1308.000",
+        "y": "2400.000"
+      }
+    ],
+    "mutations": [],
+    "snapshot_foreign_labels": 0
+  },
+  {
+    "file": "r2-C.pld",
+    "sha256": "d6eb194c29cc11c7f0a4232f54b50c0e6e23477147e5117a3611143c2159588c",
+    "normal_end": true,
+    "event_kinds": {
+      "BEGIN": 1,
+      "HERO": 1,
+      "TARGET": 5,
+      "TURRET": 1,
+      "ORDER": 1,
+      "ISSUE": 1,
+      "ATTACK": 8,
+      "DMG": 48,
+      "PULSE_AGE": 8,
+      "SLOT": 40,
+      "CALL_BEGIN": 40,
+      "CALL_END": 40,
+      "PULSE_END": 8,
+      "BEFORE_CLEAN": 1,
+      "TARGET_END": 5,
+      "AFTER_CLEAN": 1,
+      "END": 1
+    },
+    "orders": [
+      {
+        "accepted": "true"
+      }
+    ],
+    "attacks": 8,
+    "damage_events": 48,
+    "positive": 48,
+    "zero": 0,
+    "negative": 0,
+    "call_attempts": 40,
+    "call_returns": 40,
+    "in_call_events": 40,
+    "outside_call_events": 8,
+    "in_call_values": {
+      "57.500": 40
+    },
+    "outside_call_values": {
+      "1.000": 8
+    },
+    "in_call_events_per_attempt": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "foreign_source_events": 0,
+    "ages": [
+      0.9,
+      0.9,
+      0.9,
+      0.9,
+      0.9,
+      0.9,
+      0.9,
+      0.9
+    ],
+    "pulse_end": [
+      {
+        "pc": "1",
+        "saved": "5",
+        "calls": "5",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "0"
+      },
+      {
+        "pc": "2",
+        "saved": "5",
+        "calls": "5",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "0"
+      },
+      {
+        "pc": "3",
+        "saved": "5",
+        "calls": "5",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "0"
+      },
+      {
+        "pc": "4",
+        "saved": "5",
+        "calls": "5",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "0"
+      },
+      {
+        "pc": "5",
+        "saved": "5",
+        "calls": "5",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "0"
+      },
+      {
+        "pc": "6",
+        "saved": "5",
+        "calls": "5",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "0"
+      },
+      {
+        "pc": "7",
+        "saved": "5",
+        "calls": "5",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "0"
+      },
+      {
+        "pc": "8",
+        "saved": "5",
+        "calls": "5",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "0"
+      }
+    ],
+    "before_clean": [
+      {
+        "events": "48",
+        "positive": "48",
+        "zero": "0",
+        "attacks": "8",
+        "calls": "40",
+        "leftover": "0",
+        "pulseRef": "true",
+        "lifeRef": "true",
+        "heroSlot": "true",
+        "heroSlotSaved": "true"
+      }
+    ],
+    "after_clean": [
+      {
+        "leftover": "0",
+        "pulseRef": "false",
+        "lifeRef": "false"
+      }
+    ],
+    "targets_end": [
+      {
+        "label": "1",
+        "hp": "4532.000",
+        "x": "1300.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "2",
+        "hp": "4540.000",
+        "x": "1302.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "3",
+        "hp": "4540.000",
+        "x": "1304.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "4",
+        "hp": "4540.000",
+        "x": "1306.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "5",
+        "hp": "4540.000",
+        "x": "1308.000",
+        "y": "2400.000"
+      }
+    ],
+    "mutations": [],
+    "snapshot_foreign_labels": 0
+  },
+  {
+    "file": "r2-D.pld",
+    "sha256": "29e3939cc4595758b9363569073d59938930f3a2c1c4467a7cab1a842001409d",
+    "normal_end": true,
+    "event_kinds": {
+      "BEGIN": 1,
+      "HERO": 1,
+      "TARGET": 5,
+      "TURRET": 1,
+      "ORDER": 1,
+      "ISSUE": 1,
+      "ATTACK": 8,
+      "DMG": 8,
+      "BEFORE_CLEAN": 1,
+      "TARGET_END": 5,
+      "AFTER_CLEAN": 1,
+      "END": 1
+    },
+    "orders": [
+      {
+        "accepted": "true"
+      }
+    ],
+    "attacks": 8,
+    "damage_events": 8,
+    "positive": 8,
+    "zero": 0,
+    "negative": 0,
+    "call_attempts": 0,
+    "call_returns": 0,
+    "in_call_events": 0,
+    "outside_call_events": 8,
+    "in_call_values": {},
+    "outside_call_values": {
+      "1.000": 8
+    },
+    "in_call_events_per_attempt": [],
+    "foreign_source_events": 0,
+    "ages": [],
+    "pulse_end": [],
+    "before_clean": [
+      {
+        "events": "8",
+        "positive": "8",
+        "zero": "0",
+        "attacks": "8",
+        "calls": "0",
+        "leftover": "0",
+        "pulseRef": "true",
+        "lifeRef": "true",
+        "heroSlot": "true",
+        "heroSlotSaved": "true"
+      }
+    ],
+    "after_clean": [
+      {
+        "leftover": "0",
+        "pulseRef": "false",
+        "lifeRef": "false"
+      }
+    ],
+    "targets_end": [
+      {
+        "label": "1",
+        "hp": "4992.000",
+        "x": "1300.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "2",
+        "hp": "5000.000",
+        "x": "1302.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "3",
+        "hp": "5000.000",
+        "x": "1304.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "4",
+        "hp": "5000.000",
+        "x": "1306.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "5",
+        "hp": "5000.000",
+        "x": "1308.000",
+        "y": "2400.000"
+      }
+    ],
+    "mutations": [],
+    "snapshot_foreign_labels": 0
+  },
+  {
+    "file": "r2-N1.pld",
+    "sha256": "1b54a6479056908aac8adcde41716248edf507b69ddddddc79401428be651b34",
+    "normal_end": true,
+    "event_kinds": {
+      "BEGIN": 1,
+      "HERO": 1,
+      "TARGET": 5,
+      "TURRET": 1,
+      "ORDER": 1,
+      "ISSUE": 1,
+      "ATTACK": 8,
+      "DMG": 41,
+      "PULSE_AGE": 8,
+      "SLOT": 33,
+      "CALL_BEGIN": 33,
+      "MUTATE": 1,
+      "POST_REMOVE_V": 1,
+      "CALL_END": 33,
+      "PULSE_END": 8,
+      "BEFORE_CLEAN": 1,
+      "TARGET_END": 4,
+      "AFTER_CLEAN": 1,
+      "END": 1
+    },
+    "orders": [
+      {
+        "accepted": "true"
+      }
+    ],
+    "attacks": 8,
+    "damage_events": 41,
+    "positive": 41,
+    "zero": 0,
+    "negative": 0,
+    "call_attempts": 33,
+    "call_returns": 33,
+    "in_call_events": 33,
+    "outside_call_events": 8,
+    "in_call_values": {
+      "57.500": 33
+    },
+    "outside_call_values": {
+      "1.000": 8
+    },
+    "in_call_events_per_attempt": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "foreign_source_events": 0,
+    "ages": [
+      0.9,
+      0.9,
+      0.9,
+      0.9,
+      0.9,
+      0.9,
+      0.9,
+      0.9
+    ],
+    "pulse_end": [
+      {
+        "pc": "1",
+        "saved": "5",
+        "calls": "5",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "0"
+      },
+      {
+        "pc": "2",
+        "saved": "4",
+        "calls": "4",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "0"
+      },
+      {
+        "pc": "3",
+        "saved": "4",
+        "calls": "4",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "0"
+      },
+      {
+        "pc": "4",
+        "saved": "4",
+        "calls": "4",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "0"
+      },
+      {
+        "pc": "5",
+        "saved": "4",
+        "calls": "4",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "0"
+      },
+      {
+        "pc": "6",
+        "saved": "4",
+        "calls": "4",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "0"
+      },
+      {
+        "pc": "7",
+        "saved": "4",
+        "calls": "4",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "0"
+      },
+      {
+        "pc": "8",
+        "saved": "4",
+        "calls": "4",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "0"
+      }
+    ],
+    "before_clean": [
+      {
+        "events": "41",
+        "positive": "41",
+        "zero": "0",
+        "attacks": "8",
+        "calls": "33",
+        "leftover": "0",
+        "pulseRef": "true",
+        "lifeRef": "true",
+        "heroSlot": "true",
+        "heroSlotSaved": "true"
+      }
+    ],
+    "after_clean": [
+      {
+        "leftover": "0",
+        "pulseRef": "false",
+        "lifeRef": "false"
+      }
+    ],
+    "targets_end": [
+      {
+        "label": "1",
+        "hp": "4532.000",
+        "x": "1300.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "2",
+        "hp": "4540.000",
+        "x": "1302.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "3",
+        "hp": "4540.000",
+        "x": "1304.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "5",
+        "hp": "4540.000",
+        "x": "1308.000",
+        "y": "2400.000"
+      }
+    ],
+    "mutations": [
+      "remove V label=4 handle=1049294"
+    ],
+    "snapshot_foreign_labels": 0
+  },
+  {
+    "file": "r2-N2a.pld",
+    "sha256": "ee3cccb6af040d71d6ad69b979b6e681eba488a941a6fcb2701b34d74a535203",
+    "normal_end": true,
+    "event_kinds": {
+      "BEGIN": 1,
+      "HERO": 1,
+      "TARGET": 5,
+      "TURRET": 1,
+      "ORDER": 1,
+      "ISSUE": 1,
+      "ATTACK": 1,
+      "DMG": 6,
+      "PULSE_AGE": 1,
+      "SLOT": 5,
+      "CALL_BEGIN": 5,
+      "MUTATE": 2,
+      "POST_REMOVE_T": 1,
+      "CALL_END": 5,
+      "PULSE_END": 1,
+      "BEFORE_CLEAN": 1,
+      "TARGET_END": 5,
+      "AFTER_CLEAN": 1,
+      "END": 1
+    },
+    "orders": [
+      {
+        "accepted": "true"
+      }
+    ],
+    "attacks": 1,
+    "damage_events": 6,
+    "positive": 6,
+    "zero": 0,
+    "negative": 0,
+    "call_attempts": 5,
+    "call_returns": 5,
+    "in_call_events": 5,
+    "outside_call_events": 1,
+    "in_call_values": {
+      "57.500": 5
+    },
+    "outside_call_values": {
+      "1.000": 1
+    },
+    "in_call_events_per_attempt": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "foreign_source_events": 0,
+    "ages": [
+      0.9
+    ],
+    "pulse_end": [
+      {
+        "pc": "1",
+        "saved": "5",
+        "calls": "5",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "0"
+      }
+    ],
+    "before_clean": [
+      {
+        "events": "6",
+        "positive": "6",
+        "zero": "0",
+        "attacks": "1",
+        "calls": "5",
+        "leftover": "0",
+        "pulseRef": "true",
+        "lifeRef": "true",
+        "heroSlot": "false",
+        "heroSlotSaved": "true"
+      }
+    ],
+    "after_clean": [
+      {
+        "leftover": "0",
+        "pulseRef": "false",
+        "lifeRef": "false"
+      }
+    ],
+    "targets_end": [
+      {
+        "label": "1",
+        "hp": "4941.500",
+        "x": "1300.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "2",
+        "hp": "4942.500",
+        "x": "1302.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "3",
+        "hp": "4942.500",
+        "x": "1304.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "4",
+        "hp": "4942.500",
+        "x": "1306.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "5",
+        "hp": "4942.500",
+        "x": "1308.000",
+        "y": "2400.000"
+      }
+    ],
+    "mutations": [
+      "raw RemoveUnit turret=1049380",
+      "raw returned"
+    ],
+    "snapshot_foreign_labels": 0
+  },
+  {
+    "file": "r2-N2b.pld",
+    "sha256": "792c935b9f445df5c90658b1b9e2ca518655f32be3a77ff396a66d216b9236b9",
+    "normal_end": true,
+    "event_kinds": {
+      "BEGIN": 1,
+      "HERO": 1,
+      "TARGET": 5,
+      "TURRET": 1,
+      "ORDER": 1,
+      "ISSUE": 1,
+      "ATTACK": 1,
+      "DMG": 2,
+      "PULSE_AGE": 1,
+      "SLOT": 5,
+      "CALL_BEGIN": 1,
+      "MUTATE": 2,
+      "CALL_END": 1,
+      "PULSE_END": 1,
+      "BEFORE_CLEAN": 1,
+      "TARGET_END": 5,
+      "AFTER_CLEAN": 1,
+      "END": 1
+    },
+    "orders": [
+      {
+        "accepted": "true"
+      }
+    ],
+    "attacks": 1,
+    "damage_events": 2,
+    "positive": 2,
+    "zero": 0,
+    "negative": 0,
+    "call_attempts": 1,
+    "call_returns": 1,
+    "in_call_events": 1,
+    "outside_call_events": 1,
+    "in_call_values": {
+      "57.500": 1
+    },
+    "outside_call_values": {
+      "1.000": 1
+    },
+    "in_call_events_per_attempt": [
+      1
+    ],
+    "foreign_source_events": 0,
+    "ages": [
+      0.9
+    ],
+    "pulse_end": [
+      {
+        "pc": "1",
+        "saved": "5",
+        "calls": "1",
+        "skipped": "4",
+        "aborted": "0",
+        "budget": "0"
+      }
+    ],
+    "before_clean": [
+      {
+        "events": "2",
+        "positive": "2",
+        "zero": "0",
+        "attacks": "1",
+        "calls": "1",
+        "leftover": "0",
+        "pulseRef": "false",
+        "lifeRef": "false",
+        "heroSlot": "false",
+        "heroSlotSaved": "false"
+      }
+    ],
+    "after_clean": [
+      {
+        "leftover": "0",
+        "pulseRef": "false",
+        "lifeRef": "false"
+      }
+    ],
+    "targets_end": [
+      {
+        "label": "1",
+        "hp": "4941.500",
+        "x": "1300.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "2",
+        "hp": "5000.000",
+        "x": "1302.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "3",
+        "hp": "5000.000",
+        "x": "1304.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "4",
+        "hp": "5000.000",
+        "x": "1306.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "5",
+        "hp": "5000.000",
+        "x": "1308.000",
+        "y": "2400.000"
+      }
+    ],
+    "mutations": [
+      "retire turret=1049380",
+      "retire returned"
+    ],
+    "snapshot_foreign_labels": 0
+  },
+  {
+    "file": "r2-autoA.pld",
+    "sha256": "c6e6a3f8dad7b979c223c802a51f87a124f7187025aee57ff155eabe79eb5751",
+    "normal_end": true,
+    "event_kinds": {
+      "BEGIN": 1,
+      "HERO": 1,
+      "TARGET": 5,
+      "TURRET": 1,
+      "ISSUE": 1,
+      "PULSE_AGE": 8,
+      "PULSE_SKIP": 8,
+      "BEFORE_CLEAN": 1,
+      "TARGET_END": 5,
+      "AFTER_CLEAN": 1,
+      "END": 1
+    },
+    "orders": [
+      {}
+    ],
+    "attacks": 0,
+    "damage_events": 0,
+    "positive": 0,
+    "zero": 0,
+    "negative": 0,
+    "call_attempts": 0,
+    "call_returns": 0,
+    "in_call_events": 0,
+    "outside_call_events": 0,
+    "in_call_values": {},
+    "outside_call_values": {},
+    "in_call_events_per_attempt": [],
+    "foreign_source_events": 0,
+    "ages": [
+      4.5,
+      5.5,
+      6.5,
+      7.5,
+      8.5,
+      9.5,
+      10.5,
+      11.5
+    ],
+    "pulse_end": [],
+    "before_clean": [
+      {
+        "events": "0",
+        "positive": "0",
+        "zero": "0",
+        "attacks": "0",
+        "calls": "0",
+        "leftover": "0",
+        "pulseRef": "true",
+        "lifeRef": "true",
+        "heroSlot": "true",
+        "heroSlotSaved": "true"
+      }
+    ],
+    "after_clean": [
+      {
+        "leftover": "0",
+        "pulseRef": "false",
+        "lifeRef": "false"
+      }
+    ],
+    "targets_end": [
+      {
+        "label": "1",
+        "hp": "5000.000",
+        "x": "1300.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "2",
+        "hp": "5000.000",
+        "x": "1302.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "3",
+        "hp": "5000.000",
+        "x": "1304.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "4",
+        "hp": "5000.000",
+        "x": "1306.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "5",
+        "hp": "5000.000",
+        "x": "1308.000",
+        "y": "2400.000"
+      }
+    ],
+    "mutations": [],
+    "snapshot_foreign_labels": 0
+  },
+  {
+    "file": "r2-autoC.pld",
+    "sha256": "794ab3105a179bbb8d4bf9fe40885c1acd20d2048e77cef00149b1f020d67205",
+    "normal_end": true,
+    "event_kinds": {
+      "BEGIN": 1,
+      "HERO": 1,
+      "TARGET": 5,
+      "TURRET": 1,
+      "ISSUE": 1,
+      "ATTACK": 8,
+      "DMG": 48,
+      "PULSE_AGE": 8,
+      "SLOT": 40,
+      "CALL_BEGIN": 40,
+      "CALL_END": 40,
+      "PULSE_END": 8,
+      "BEFORE_CLEAN": 1,
+      "TARGET_END": 5,
+      "AFTER_CLEAN": 1,
+      "END": 1
+    },
+    "orders": [
+      {}
+    ],
+    "attacks": 8,
+    "damage_events": 48,
+    "positive": 48,
+    "zero": 0,
+    "negative": 0,
+    "call_attempts": 40,
+    "call_returns": 40,
+    "in_call_events": 40,
+    "outside_call_events": 8,
+    "in_call_values": {
+      "57.500": 40
+    },
+    "outside_call_values": {
+      "1.000": 8
+    },
+    "in_call_events_per_attempt": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "foreign_source_events": 0,
+    "ages": [
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5
+    ],
+    "pulse_end": [
+      {
+        "pc": "1",
+        "saved": "5",
+        "calls": "5",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "0"
+      },
+      {
+        "pc": "2",
+        "saved": "5",
+        "calls": "5",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "0"
+      },
+      {
+        "pc": "3",
+        "saved": "5",
+        "calls": "5",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "0"
+      },
+      {
+        "pc": "4",
+        "saved": "5",
+        "calls": "5",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "0"
+      },
+      {
+        "pc": "5",
+        "saved": "5",
+        "calls": "5",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "0"
+      },
+      {
+        "pc": "6",
+        "saved": "5",
+        "calls": "5",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "0"
+      },
+      {
+        "pc": "7",
+        "saved": "5",
+        "calls": "5",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "0"
+      },
+      {
+        "pc": "8",
+        "saved": "5",
+        "calls": "5",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "0"
+      }
+    ],
+    "before_clean": [
+      {
+        "events": "48",
+        "positive": "48",
+        "zero": "0",
+        "attacks": "8",
+        "calls": "40",
+        "leftover": "0",
+        "pulseRef": "true",
+        "lifeRef": "true",
+        "heroSlot": "true",
+        "heroSlotSaved": "true"
+      }
+    ],
+    "after_clean": [
+      {
+        "leftover": "0",
+        "pulseRef": "false",
+        "lifeRef": "false"
+      }
+    ],
+    "targets_end": [
+      {
+        "label": "1",
+        "hp": "4532.000",
+        "x": "1300.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "2",
+        "hp": "4540.000",
+        "x": "1302.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "3",
+        "hp": "4540.000",
+        "x": "1304.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "4",
+        "hp": "4540.000",
+        "x": "1306.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "5",
+        "hp": "4540.000",
+        "x": "1308.000",
+        "y": "2400.000"
+      }
+    ],
+    "mutations": [],
+    "snapshot_foreign_labels": 0
+  },
+  {
+    "file": "r2-cap63.pld",
+    "sha256": "6f450e6c73cf280d0083e7f6696159bcfe2e3d9699e135fcf730b96c7d038c8d",
+    "normal_end": true,
+    "event_kinds": {
+      "BEGIN": 1,
+      "HERO": 1,
+      "TARGET": 63,
+      "TURRET": 1,
+      "ORDER": 1,
+      "ISSUE": 1,
+      "ATTACK": 8,
+      "DMG": 512,
+      "PULSE_AGE": 8,
+      "SLOT": 504,
+      "CALL_BEGIN": 504,
+      "CALL_END": 504,
+      "PULSE_END": 8,
+      "BEFORE_CLEAN": 1,
+      "TARGET_END": 63,
+      "AFTER_CLEAN": 1,
+      "END": 1
+    },
+    "orders": [
+      {
+        "accepted": "true"
+      }
+    ],
+    "attacks": 8,
+    "damage_events": 512,
+    "positive": 512,
+    "zero": 0,
+    "negative": 0,
+    "call_attempts": 504,
+    "call_returns": 504,
+    "in_call_events": 504,
+    "outside_call_events": 8,
+    "in_call_values": {
+      "57.500": 504
+    },
+    "outside_call_values": {
+      "1.000": 8
+    },
+    "in_call_events_per_attempt": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "foreign_source_events": 0,
+    "ages": [
+      0.9,
+      0.9,
+      0.9,
+      0.9,
+      0.9,
+      0.9,
+      0.9,
+      0.9
+    ],
+    "pulse_end": [
+      {
+        "pc": "1",
+        "saved": "63",
+        "calls": "63",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "0"
+      },
+      {
+        "pc": "2",
+        "saved": "63",
+        "calls": "63",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "0"
+      },
+      {
+        "pc": "3",
+        "saved": "63",
+        "calls": "63",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "0"
+      },
+      {
+        "pc": "4",
+        "saved": "63",
+        "calls": "63",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "0"
+      },
+      {
+        "pc": "5",
+        "saved": "63",
+        "calls": "63",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "0"
+      },
+      {
+        "pc": "6",
+        "saved": "63",
+        "calls": "63",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "0"
+      },
+      {
+        "pc": "7",
+        "saved": "63",
+        "calls": "63",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "0"
+      },
+      {
+        "pc": "8",
+        "saved": "63",
+        "calls": "63",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "0"
+      }
+    ],
+    "before_clean": [
+      {
+        "events": "512",
+        "positive": "512",
+        "zero": "0",
+        "attacks": "8",
+        "calls": "504",
+        "leftover": "0",
+        "pulseRef": "true",
+        "lifeRef": "true",
+        "heroSlot": "true",
+        "heroSlotSaved": "true"
+      }
+    ],
+    "after_clean": [
+      {
+        "leftover": "0",
+        "pulseRef": "false",
+        "lifeRef": "false"
+      }
+    ],
+    "targets_end": [
+      {
+        "label": "1",
+        "hp": "4532.000",
+        "x": "1300.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "2",
+        "hp": "4540.000",
+        "x": "1302.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "3",
+        "hp": "4540.000",
+        "x": "1304.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "4",
+        "hp": "4540.000",
+        "x": "1306.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "5",
+        "hp": "4540.000",
+        "x": "1308.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "6",
+        "hp": "4540.000",
+        "x": "1310.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "7",
+        "hp": "4540.000",
+        "x": "1312.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "8",
+        "hp": "4540.000",
+        "x": "1314.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "9",
+        "hp": "4540.000",
+        "x": "1316.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "10",
+        "hp": "4540.000",
+        "x": "1318.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "11",
+        "hp": "4540.000",
+        "x": "1300.000",
+        "y": "2408.000"
+      },
+      {
+        "label": "12",
+        "hp": "4540.000",
+        "x": "1302.000",
+        "y": "2408.000"
+      },
+      {
+        "label": "13",
+        "hp": "4540.000",
+        "x": "1304.000",
+        "y": "2408.000"
+      },
+      {
+        "label": "14",
+        "hp": "4540.000",
+        "x": "1306.000",
+        "y": "2408.000"
+      },
+      {
+        "label": "15",
+        "hp": "4540.000",
+        "x": "1308.000",
+        "y": "2408.000"
+      },
+      {
+        "label": "16",
+        "hp": "4540.000",
+        "x": "1310.000",
+        "y": "2408.000"
+      },
+      {
+        "label": "17",
+        "hp": "4540.000",
+        "x": "1312.000",
+        "y": "2408.000"
+      },
+      {
+        "label": "18",
+        "hp": "4540.000",
+        "x": "1314.000",
+        "y": "2408.000"
+      },
+      {
+        "label": "19",
+        "hp": "4540.000",
+        "x": "1316.000",
+        "y": "2408.000"
+      },
+      {
+        "label": "20",
+        "hp": "4540.000",
+        "x": "1318.000",
+        "y": "2408.000"
+      },
+      {
+        "label": "21",
+        "hp": "4540.000",
+        "x": "1300.000",
+        "y": "2416.000"
+      },
+      {
+        "label": "22",
+        "hp": "4540.000",
+        "x": "1302.000",
+        "y": "2416.000"
+      },
+      {
+        "label": "23",
+        "hp": "4540.000",
+        "x": "1304.000",
+        "y": "2416.000"
+      },
+      {
+        "label": "24",
+        "hp": "4540.000",
+        "x": "1306.000",
+        "y": "2416.000"
+      },
+      {
+        "label": "25",
+        "hp": "4540.000",
+        "x": "1308.000",
+        "y": "2416.000"
+      },
+      {
+        "label": "26",
+        "hp": "4540.000",
+        "x": "1310.000",
+        "y": "2416.000"
+      },
+      {
+        "label": "27",
+        "hp": "4540.000",
+        "x": "1312.000",
+        "y": "2416.000"
+      },
+      {
+        "label": "28",
+        "hp": "4540.000",
+        "x": "1314.000",
+        "y": "2416.000"
+      },
+      {
+        "label": "29",
+        "hp": "4540.000",
+        "x": "1316.000",
+        "y": "2416.000"
+      },
+      {
+        "label": "30",
+        "hp": "4540.000",
+        "x": "1318.000",
+        "y": "2416.000"
+      },
+      {
+        "label": "31",
+        "hp": "4540.000",
+        "x": "1300.000",
+        "y": "2424.000"
+      },
+      {
+        "label": "32",
+        "hp": "4540.000",
+        "x": "1302.000",
+        "y": "2424.000"
+      },
+      {
+        "label": "33",
+        "hp": "4540.000",
+        "x": "1304.000",
+        "y": "2424.000"
+      },
+      {
+        "label": "34",
+        "hp": "4540.000",
+        "x": "1306.000",
+        "y": "2424.000"
+      },
+      {
+        "label": "35",
+        "hp": "4540.000",
+        "x": "1308.000",
+        "y": "2424.000"
+      },
+      {
+        "label": "36",
+        "hp": "4540.000",
+        "x": "1310.000",
+        "y": "2424.000"
+      },
+      {
+        "label": "37",
+        "hp": "4540.000",
+        "x": "1312.000",
+        "y": "2424.000"
+      },
+      {
+        "label": "38",
+        "hp": "4540.000",
+        "x": "1314.000",
+        "y": "2424.000"
+      },
+      {
+        "label": "39",
+        "hp": "4540.000",
+        "x": "1316.000",
+        "y": "2424.000"
+      },
+      {
+        "label": "40",
+        "hp": "4540.000",
+        "x": "1318.000",
+        "y": "2424.000"
+      },
+      {
+        "label": "41",
+        "hp": "4540.000",
+        "x": "1300.000",
+        "y": "2432.000"
+      },
+      {
+        "label": "42",
+        "hp": "4540.000",
+        "x": "1302.000",
+        "y": "2432.000"
+      },
+      {
+        "label": "43",
+        "hp": "4540.000",
+        "x": "1304.000",
+        "y": "2432.000"
+      },
+      {
+        "label": "44",
+        "hp": "4540.000",
+        "x": "1306.000",
+        "y": "2432.000"
+      },
+      {
+        "label": "45",
+        "hp": "4540.000",
+        "x": "1308.000",
+        "y": "2432.000"
+      },
+      {
+        "label": "46",
+        "hp": "4540.000",
+        "x": "1310.000",
+        "y": "2432.000"
+      },
+      {
+        "label": "47",
+        "hp": "4540.000",
+        "x": "1312.000",
+        "y": "2432.000"
+      },
+      {
+        "label": "48",
+        "hp": "4540.000",
+        "x": "1314.000",
+        "y": "2432.000"
+      },
+      {
+        "label": "49",
+        "hp": "4540.000",
+        "x": "1316.000",
+        "y": "2432.000"
+      },
+      {
+        "label": "50",
+        "hp": "4540.000",
+        "x": "1318.000",
+        "y": "2432.000"
+      },
+      {
+        "label": "51",
+        "hp": "4540.000",
+        "x": "1300.000",
+        "y": "2440.000"
+      },
+      {
+        "label": "52",
+        "hp": "4540.000",
+        "x": "1302.000",
+        "y": "2440.000"
+      },
+      {
+        "label": "53",
+        "hp": "4540.000",
+        "x": "1304.000",
+        "y": "2440.000"
+      },
+      {
+        "label": "54",
+        "hp": "4540.000",
+        "x": "1306.000",
+        "y": "2440.000"
+      },
+      {
+        "label": "55",
+        "hp": "4540.000",
+        "x": "1308.000",
+        "y": "2440.000"
+      },
+      {
+        "label": "56",
+        "hp": "4540.000",
+        "x": "1310.000",
+        "y": "2440.000"
+      },
+      {
+        "label": "57",
+        "hp": "4540.000",
+        "x": "1312.000",
+        "y": "2440.000"
+      },
+      {
+        "label": "58",
+        "hp": "4540.000",
+        "x": "1314.000",
+        "y": "2440.000"
+      },
+      {
+        "label": "59",
+        "hp": "4540.000",
+        "x": "1316.000",
+        "y": "2440.000"
+      },
+      {
+        "label": "60",
+        "hp": "4540.000",
+        "x": "1318.000",
+        "y": "2440.000"
+      },
+      {
+        "label": "61",
+        "hp": "4540.000",
+        "x": "1300.000",
+        "y": "2448.000"
+      },
+      {
+        "label": "62",
+        "hp": "4540.000",
+        "x": "1302.000",
+        "y": "2448.000"
+      },
+      {
+        "label": "63",
+        "hp": "4540.000",
+        "x": "1304.000",
+        "y": "2448.000"
+      }
+    ],
+    "mutations": [],
+    "snapshot_foreign_labels": 0
+  },
+  {
+    "file": "r2-cap64.pld",
+    "sha256": "7814000da68bb2f84f97a4c212d3256a42c953f1099e7d9e2a9ba0c090b62e7e",
+    "normal_end": true,
+    "event_kinds": {
+      "BEGIN": 1,
+      "HERO": 1,
+      "TARGET": 64,
+      "TURRET": 1,
+      "ORDER": 1,
+      "ISSUE": 1,
+      "ATTACK": 8,
+      "DMG": 520,
+      "PULSE_AGE": 8,
+      "SLOT": 512,
+      "CALL_BEGIN": 512,
+      "CALL_END": 512,
+      "PULSE_END": 8,
+      "BEFORE_CLEAN": 1,
+      "TARGET_END": 64,
+      "AFTER_CLEAN": 1,
+      "END": 1
+    },
+    "orders": [
+      {
+        "accepted": "true"
+      }
+    ],
+    "attacks": 8,
+    "damage_events": 520,
+    "positive": 520,
+    "zero": 0,
+    "negative": 0,
+    "call_attempts": 512,
+    "call_returns": 512,
+    "in_call_events": 512,
+    "outside_call_events": 8,
+    "in_call_values": {
+      "57.500": 512
+    },
+    "outside_call_values": {
+      "1.000": 8
+    },
+    "in_call_events_per_attempt": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "foreign_source_events": 0,
+    "ages": [
+      0.9,
+      0.9,
+      0.9,
+      0.9,
+      0.9,
+      0.9,
+      0.9,
+      0.9
+    ],
+    "pulse_end": [
+      {
+        "pc": "1",
+        "saved": "64",
+        "calls": "64",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "1"
+      },
+      {
+        "pc": "2",
+        "saved": "64",
+        "calls": "64",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "1"
+      },
+      {
+        "pc": "3",
+        "saved": "64",
+        "calls": "64",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "1"
+      },
+      {
+        "pc": "4",
+        "saved": "64",
+        "calls": "64",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "1"
+      },
+      {
+        "pc": "5",
+        "saved": "64",
+        "calls": "64",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "1"
+      },
+      {
+        "pc": "6",
+        "saved": "64",
+        "calls": "64",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "1"
+      },
+      {
+        "pc": "7",
+        "saved": "64",
+        "calls": "64",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "1"
+      },
+      {
+        "pc": "8",
+        "saved": "64",
+        "calls": "64",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "1"
+      }
+    ],
+    "before_clean": [
+      {
+        "events": "520",
+        "positive": "520",
+        "zero": "0",
+        "attacks": "8",
+        "calls": "512",
+        "leftover": "0",
+        "pulseRef": "true",
+        "lifeRef": "true",
+        "heroSlot": "true",
+        "heroSlotSaved": "true"
+      }
+    ],
+    "after_clean": [
+      {
+        "leftover": "0",
+        "pulseRef": "false",
+        "lifeRef": "false"
+      }
+    ],
+    "targets_end": [
+      {
+        "label": "1",
+        "hp": "4532.000",
+        "x": "1300.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "2",
+        "hp": "4540.000",
+        "x": "1302.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "3",
+        "hp": "4540.000",
+        "x": "1304.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "4",
+        "hp": "4540.000",
+        "x": "1306.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "5",
+        "hp": "4540.000",
+        "x": "1308.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "6",
+        "hp": "4540.000",
+        "x": "1310.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "7",
+        "hp": "4540.000",
+        "x": "1312.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "8",
+        "hp": "4540.000",
+        "x": "1314.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "9",
+        "hp": "4540.000",
+        "x": "1316.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "10",
+        "hp": "4540.000",
+        "x": "1318.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "11",
+        "hp": "4540.000",
+        "x": "1300.000",
+        "y": "2408.000"
+      },
+      {
+        "label": "12",
+        "hp": "4540.000",
+        "x": "1302.000",
+        "y": "2408.000"
+      },
+      {
+        "label": "13",
+        "hp": "4540.000",
+        "x": "1304.000",
+        "y": "2408.000"
+      },
+      {
+        "label": "14",
+        "hp": "4540.000",
+        "x": "1306.000",
+        "y": "2408.000"
+      },
+      {
+        "label": "15",
+        "hp": "4540.000",
+        "x": "1308.000",
+        "y": "2408.000"
+      },
+      {
+        "label": "16",
+        "hp": "4540.000",
+        "x": "1310.000",
+        "y": "2408.000"
+      },
+      {
+        "label": "17",
+        "hp": "4540.000",
+        "x": "1312.000",
+        "y": "2408.000"
+      },
+      {
+        "label": "18",
+        "hp": "4540.000",
+        "x": "1314.000",
+        "y": "2408.000"
+      },
+      {
+        "label": "19",
+        "hp": "4540.000",
+        "x": "1316.000",
+        "y": "2408.000"
+      },
+      {
+        "label": "20",
+        "hp": "4540.000",
+        "x": "1318.000",
+        "y": "2408.000"
+      },
+      {
+        "label": "21",
+        "hp": "4540.000",
+        "x": "1300.000",
+        "y": "2416.000"
+      },
+      {
+        "label": "22",
+        "hp": "4540.000",
+        "x": "1302.000",
+        "y": "2416.000"
+      },
+      {
+        "label": "23",
+        "hp": "4540.000",
+        "x": "1304.000",
+        "y": "2416.000"
+      },
+      {
+        "label": "24",
+        "hp": "4540.000",
+        "x": "1306.000",
+        "y": "2416.000"
+      },
+      {
+        "label": "25",
+        "hp": "4540.000",
+        "x": "1308.000",
+        "y": "2416.000"
+      },
+      {
+        "label": "26",
+        "hp": "4540.000",
+        "x": "1310.000",
+        "y": "2416.000"
+      },
+      {
+        "label": "27",
+        "hp": "4540.000",
+        "x": "1312.000",
+        "y": "2416.000"
+      },
+      {
+        "label": "28",
+        "hp": "4540.000",
+        "x": "1314.000",
+        "y": "2416.000"
+      },
+      {
+        "label": "29",
+        "hp": "4540.000",
+        "x": "1316.000",
+        "y": "2416.000"
+      },
+      {
+        "label": "30",
+        "hp": "4540.000",
+        "x": "1318.000",
+        "y": "2416.000"
+      },
+      {
+        "label": "31",
+        "hp": "4540.000",
+        "x": "1300.000",
+        "y": "2424.000"
+      },
+      {
+        "label": "32",
+        "hp": "4540.000",
+        "x": "1302.000",
+        "y": "2424.000"
+      },
+      {
+        "label": "33",
+        "hp": "4540.000",
+        "x": "1304.000",
+        "y": "2424.000"
+      },
+      {
+        "label": "34",
+        "hp": "4540.000",
+        "x": "1306.000",
+        "y": "2424.000"
+      },
+      {
+        "label": "35",
+        "hp": "4540.000",
+        "x": "1308.000",
+        "y": "2424.000"
+      },
+      {
+        "label": "36",
+        "hp": "4540.000",
+        "x": "1310.000",
+        "y": "2424.000"
+      },
+      {
+        "label": "37",
+        "hp": "4540.000",
+        "x": "1312.000",
+        "y": "2424.000"
+      },
+      {
+        "label": "38",
+        "hp": "4540.000",
+        "x": "1314.000",
+        "y": "2424.000"
+      },
+      {
+        "label": "39",
+        "hp": "4540.000",
+        "x": "1316.000",
+        "y": "2424.000"
+      },
+      {
+        "label": "40",
+        "hp": "4540.000",
+        "x": "1318.000",
+        "y": "2424.000"
+      },
+      {
+        "label": "41",
+        "hp": "4540.000",
+        "x": "1300.000",
+        "y": "2432.000"
+      },
+      {
+        "label": "42",
+        "hp": "4540.000",
+        "x": "1302.000",
+        "y": "2432.000"
+      },
+      {
+        "label": "43",
+        "hp": "4540.000",
+        "x": "1304.000",
+        "y": "2432.000"
+      },
+      {
+        "label": "44",
+        "hp": "4540.000",
+        "x": "1306.000",
+        "y": "2432.000"
+      },
+      {
+        "label": "45",
+        "hp": "4540.000",
+        "x": "1308.000",
+        "y": "2432.000"
+      },
+      {
+        "label": "46",
+        "hp": "4540.000",
+        "x": "1310.000",
+        "y": "2432.000"
+      },
+      {
+        "label": "47",
+        "hp": "4540.000",
+        "x": "1312.000",
+        "y": "2432.000"
+      },
+      {
+        "label": "48",
+        "hp": "4540.000",
+        "x": "1314.000",
+        "y": "2432.000"
+      },
+      {
+        "label": "49",
+        "hp": "4540.000",
+        "x": "1316.000",
+        "y": "2432.000"
+      },
+      {
+        "label": "50",
+        "hp": "4540.000",
+        "x": "1318.000",
+        "y": "2432.000"
+      },
+      {
+        "label": "51",
+        "hp": "4540.000",
+        "x": "1300.000",
+        "y": "2440.000"
+      },
+      {
+        "label": "52",
+        "hp": "4540.000",
+        "x": "1302.000",
+        "y": "2440.000"
+      },
+      {
+        "label": "53",
+        "hp": "4540.000",
+        "x": "1304.000",
+        "y": "2440.000"
+      },
+      {
+        "label": "54",
+        "hp": "4540.000",
+        "x": "1306.000",
+        "y": "2440.000"
+      },
+      {
+        "label": "55",
+        "hp": "4540.000",
+        "x": "1308.000",
+        "y": "2440.000"
+      },
+      {
+        "label": "56",
+        "hp": "4540.000",
+        "x": "1310.000",
+        "y": "2440.000"
+      },
+      {
+        "label": "57",
+        "hp": "4540.000",
+        "x": "1312.000",
+        "y": "2440.000"
+      },
+      {
+        "label": "58",
+        "hp": "4540.000",
+        "x": "1314.000",
+        "y": "2440.000"
+      },
+      {
+        "label": "59",
+        "hp": "4540.000",
+        "x": "1316.000",
+        "y": "2440.000"
+      },
+      {
+        "label": "60",
+        "hp": "4540.000",
+        "x": "1318.000",
+        "y": "2440.000"
+      },
+      {
+        "label": "61",
+        "hp": "4540.000",
+        "x": "1300.000",
+        "y": "2448.000"
+      },
+      {
+        "label": "62",
+        "hp": "4540.000",
+        "x": "1302.000",
+        "y": "2448.000"
+      },
+      {
+        "label": "63",
+        "hp": "4540.000",
+        "x": "1304.000",
+        "y": "2448.000"
+      },
+      {
+        "label": "64",
+        "hp": "4540.000",
+        "x": "1306.000",
+        "y": "2448.000"
+      }
+    ],
+    "mutations": [],
+    "snapshot_foreign_labels": 0
+  },
+  {
+    "file": "r2-cap65.pld",
+    "sha256": "53225221d96b154c4fdaea5c0c1d0d58ab3043ea439876f538a8edcf71f2f764",
+    "normal_end": true,
+    "event_kinds": {
+      "BEGIN": 1,
+      "HERO": 1,
+      "TARGET": 65,
+      "TURRET": 1,
+      "ORDER": 1,
+      "ISSUE": 1,
+      "ATTACK": 8,
+      "DMG": 520,
+      "PULSE_AGE": 8,
+      "SLOT": 512,
+      "CALL_BEGIN": 512,
+      "CALL_END": 512,
+      "PULSE_END": 8,
+      "BEFORE_CLEAN": 1,
+      "TARGET_END": 65,
+      "AFTER_CLEAN": 1,
+      "END": 1
+    },
+    "orders": [
+      {
+        "accepted": "true"
+      }
+    ],
+    "attacks": 8,
+    "damage_events": 520,
+    "positive": 520,
+    "zero": 0,
+    "negative": 0,
+    "call_attempts": 512,
+    "call_returns": 512,
+    "in_call_events": 512,
+    "outside_call_events": 8,
+    "in_call_values": {
+      "57.500": 512
+    },
+    "outside_call_values": {
+      "1.000": 8
+    },
+    "in_call_events_per_attempt": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "foreign_source_events": 0,
+    "ages": [
+      0.9,
+      0.9,
+      0.9,
+      0.9,
+      0.9,
+      0.9,
+      0.9,
+      0.9
+    ],
+    "pulse_end": [
+      {
+        "pc": "1",
+        "saved": "64",
+        "calls": "64",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "1"
+      },
+      {
+        "pc": "2",
+        "saved": "64",
+        "calls": "64",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "1"
+      },
+      {
+        "pc": "3",
+        "saved": "64",
+        "calls": "64",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "1"
+      },
+      {
+        "pc": "4",
+        "saved": "64",
+        "calls": "64",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "1"
+      },
+      {
+        "pc": "5",
+        "saved": "64",
+        "calls": "64",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "1"
+      },
+      {
+        "pc": "6",
+        "saved": "64",
+        "calls": "64",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "1"
+      },
+      {
+        "pc": "7",
+        "saved": "64",
+        "calls": "64",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "1"
+      },
+      {
+        "pc": "8",
+        "saved": "64",
+        "calls": "64",
+        "skipped": "0",
+        "aborted": "0",
+        "budget": "1"
+      }
+    ],
+    "before_clean": [
+      {
+        "events": "520",
+        "positive": "520",
+        "zero": "0",
+        "attacks": "8",
+        "calls": "512",
+        "leftover": "0",
+        "pulseRef": "true",
+        "lifeRef": "true",
+        "heroSlot": "true",
+        "heroSlotSaved": "true"
+      }
+    ],
+    "after_clean": [
+      {
+        "leftover": "0",
+        "pulseRef": "false",
+        "lifeRef": "false"
+      }
+    ],
+    "targets_end": [
+      {
+        "label": "1",
+        "hp": "4532.000",
+        "x": "1300.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "2",
+        "hp": "4540.000",
+        "x": "1302.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "3",
+        "hp": "4540.000",
+        "x": "1304.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "4",
+        "hp": "4540.000",
+        "x": "1306.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "5",
+        "hp": "4540.000",
+        "x": "1308.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "6",
+        "hp": "4540.000",
+        "x": "1310.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "7",
+        "hp": "4540.000",
+        "x": "1312.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "8",
+        "hp": "4540.000",
+        "x": "1314.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "9",
+        "hp": "4540.000",
+        "x": "1316.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "10",
+        "hp": "4540.000",
+        "x": "1318.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "11",
+        "hp": "4540.000",
+        "x": "1300.000",
+        "y": "2408.000"
+      },
+      {
+        "label": "12",
+        "hp": "4540.000",
+        "x": "1302.000",
+        "y": "2408.000"
+      },
+      {
+        "label": "13",
+        "hp": "4540.000",
+        "x": "1304.000",
+        "y": "2408.000"
+      },
+      {
+        "label": "14",
+        "hp": "4540.000",
+        "x": "1306.000",
+        "y": "2408.000"
+      },
+      {
+        "label": "15",
+        "hp": "4540.000",
+        "x": "1308.000",
+        "y": "2408.000"
+      },
+      {
+        "label": "16",
+        "hp": "4540.000",
+        "x": "1310.000",
+        "y": "2408.000"
+      },
+      {
+        "label": "17",
+        "hp": "4540.000",
+        "x": "1312.000",
+        "y": "2408.000"
+      },
+      {
+        "label": "18",
+        "hp": "4540.000",
+        "x": "1314.000",
+        "y": "2408.000"
+      },
+      {
+        "label": "19",
+        "hp": "4540.000",
+        "x": "1316.000",
+        "y": "2408.000"
+      },
+      {
+        "label": "20",
+        "hp": "4540.000",
+        "x": "1318.000",
+        "y": "2408.000"
+      },
+      {
+        "label": "21",
+        "hp": "4540.000",
+        "x": "1300.000",
+        "y": "2416.000"
+      },
+      {
+        "label": "22",
+        "hp": "4540.000",
+        "x": "1302.000",
+        "y": "2416.000"
+      },
+      {
+        "label": "23",
+        "hp": "4540.000",
+        "x": "1304.000",
+        "y": "2416.000"
+      },
+      {
+        "label": "24",
+        "hp": "4540.000",
+        "x": "1306.000",
+        "y": "2416.000"
+      },
+      {
+        "label": "25",
+        "hp": "4540.000",
+        "x": "1308.000",
+        "y": "2416.000"
+      },
+      {
+        "label": "26",
+        "hp": "4540.000",
+        "x": "1310.000",
+        "y": "2416.000"
+      },
+      {
+        "label": "27",
+        "hp": "4540.000",
+        "x": "1312.000",
+        "y": "2416.000"
+      },
+      {
+        "label": "28",
+        "hp": "4540.000",
+        "x": "1314.000",
+        "y": "2416.000"
+      },
+      {
+        "label": "29",
+        "hp": "4540.000",
+        "x": "1316.000",
+        "y": "2416.000"
+      },
+      {
+        "label": "30",
+        "hp": "4540.000",
+        "x": "1318.000",
+        "y": "2416.000"
+      },
+      {
+        "label": "31",
+        "hp": "4540.000",
+        "x": "1300.000",
+        "y": "2424.000"
+      },
+      {
+        "label": "32",
+        "hp": "4540.000",
+        "x": "1302.000",
+        "y": "2424.000"
+      },
+      {
+        "label": "33",
+        "hp": "4540.000",
+        "x": "1304.000",
+        "y": "2424.000"
+      },
+      {
+        "label": "34",
+        "hp": "4540.000",
+        "x": "1306.000",
+        "y": "2424.000"
+      },
+      {
+        "label": "35",
+        "hp": "4540.000",
+        "x": "1308.000",
+        "y": "2424.000"
+      },
+      {
+        "label": "36",
+        "hp": "4540.000",
+        "x": "1310.000",
+        "y": "2424.000"
+      },
+      {
+        "label": "37",
+        "hp": "4540.000",
+        "x": "1312.000",
+        "y": "2424.000"
+      },
+      {
+        "label": "38",
+        "hp": "4540.000",
+        "x": "1314.000",
+        "y": "2424.000"
+      },
+      {
+        "label": "39",
+        "hp": "4540.000",
+        "x": "1316.000",
+        "y": "2424.000"
+      },
+      {
+        "label": "40",
+        "hp": "4540.000",
+        "x": "1318.000",
+        "y": "2424.000"
+      },
+      {
+        "label": "41",
+        "hp": "4540.000",
+        "x": "1300.000",
+        "y": "2432.000"
+      },
+      {
+        "label": "42",
+        "hp": "4540.000",
+        "x": "1302.000",
+        "y": "2432.000"
+      },
+      {
+        "label": "43",
+        "hp": "4540.000",
+        "x": "1304.000",
+        "y": "2432.000"
+      },
+      {
+        "label": "44",
+        "hp": "4540.000",
+        "x": "1306.000",
+        "y": "2432.000"
+      },
+      {
+        "label": "45",
+        "hp": "4540.000",
+        "x": "1308.000",
+        "y": "2432.000"
+      },
+      {
+        "label": "46",
+        "hp": "4540.000",
+        "x": "1310.000",
+        "y": "2432.000"
+      },
+      {
+        "label": "47",
+        "hp": "4540.000",
+        "x": "1312.000",
+        "y": "2432.000"
+      },
+      {
+        "label": "48",
+        "hp": "4540.000",
+        "x": "1314.000",
+        "y": "2432.000"
+      },
+      {
+        "label": "49",
+        "hp": "4540.000",
+        "x": "1316.000",
+        "y": "2432.000"
+      },
+      {
+        "label": "50",
+        "hp": "4540.000",
+        "x": "1318.000",
+        "y": "2432.000"
+      },
+      {
+        "label": "51",
+        "hp": "4540.000",
+        "x": "1300.000",
+        "y": "2440.000"
+      },
+      {
+        "label": "52",
+        "hp": "4540.000",
+        "x": "1302.000",
+        "y": "2440.000"
+      },
+      {
+        "label": "53",
+        "hp": "4540.000",
+        "x": "1304.000",
+        "y": "2440.000"
+      },
+      {
+        "label": "54",
+        "hp": "4540.000",
+        "x": "1306.000",
+        "y": "2440.000"
+      },
+      {
+        "label": "55",
+        "hp": "4540.000",
+        "x": "1308.000",
+        "y": "2440.000"
+      },
+      {
+        "label": "56",
+        "hp": "4540.000",
+        "x": "1310.000",
+        "y": "2440.000"
+      },
+      {
+        "label": "57",
+        "hp": "4540.000",
+        "x": "1312.000",
+        "y": "2440.000"
+      },
+      {
+        "label": "58",
+        "hp": "4540.000",
+        "x": "1314.000",
+        "y": "2440.000"
+      },
+      {
+        "label": "59",
+        "hp": "4540.000",
+        "x": "1316.000",
+        "y": "2440.000"
+      },
+      {
+        "label": "60",
+        "hp": "4540.000",
+        "x": "1318.000",
+        "y": "2440.000"
+      },
+      {
+        "label": "61",
+        "hp": "4540.000",
+        "x": "1300.000",
+        "y": "2448.000"
+      },
+      {
+        "label": "62",
+        "hp": "4540.000",
+        "x": "1302.000",
+        "y": "2448.000"
+      },
+      {
+        "label": "63",
+        "hp": "4540.000",
+        "x": "1304.000",
+        "y": "2448.000"
+      },
+      {
+        "label": "64",
+        "hp": "4540.000",
+        "x": "1306.000",
+        "y": "2448.000"
+      },
+      {
+        "label": "65",
+        "hp": "5000.000",
+        "x": "1308.000",
+        "y": "2448.000"
+      }
+    ],
+    "mutations": [],
+    "snapshot_foreign_labels": 0
+  },
+  {
+    "file": "r2-control.pld",
+    "sha256": "53ae6834d31b7d1a4871ffee04749eb6244dfe538d316c9eb6ff80b94665ad38",
+    "normal_end": true,
+    "event_kinds": {
+      "BEGIN": 1,
+      "HERO": 1,
+      "TARGET": 5,
+      "TURRET": 1,
+      "ORDER": 1,
+      "ISSUE": 1,
+      "ATTACK": 8,
+      "DMG": 8,
+      "BEFORE_CLEAN": 1,
+      "TARGET_END": 5,
+      "AFTER_CLEAN": 1,
+      "END": 1
+    },
+    "orders": [
+      {
+        "accepted": "true"
+      }
+    ],
+    "attacks": 8,
+    "damage_events": 8,
+    "positive": 8,
+    "zero": 0,
+    "negative": 0,
+    "call_attempts": 0,
+    "call_returns": 0,
+    "in_call_events": 0,
+    "outside_call_events": 8,
+    "in_call_values": {},
+    "outside_call_values": {
+      "11.000": 8
+    },
+    "in_call_events_per_attempt": [],
+    "foreign_source_events": 0,
+    "ages": [],
+    "pulse_end": [],
+    "before_clean": [
+      {
+        "events": "8",
+        "positive": "8",
+        "zero": "0",
+        "attacks": "8",
+        "calls": "0",
+        "leftover": "0",
+        "pulseRef": "true",
+        "lifeRef": "true",
+        "heroSlot": "true",
+        "heroSlotSaved": "true"
+      }
+    ],
+    "after_clean": [
+      {
+        "leftover": "0",
+        "pulseRef": "false",
+        "lifeRef": "false"
+      }
+    ],
+    "targets_end": [
+      {
+        "label": "1",
+        "hp": "4912.000",
+        "x": "1300.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "2",
+        "hp": "5000.000",
+        "x": "1302.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "3",
+        "hp": "5000.000",
+        "x": "1304.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "4",
+        "hp": "5000.000",
+        "x": "1306.000",
+        "y": "2400.000"
+      },
+      {
+        "label": "5",
+        "hp": "5000.000",
+        "x": "1308.000",
+        "y": "2400.000"
+      }
+    ],
+    "mutations": [],
+    "snapshot_foreign_labels": 0
+  }
+]

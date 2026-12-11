@@ -1,0 +1,16 @@
+{
+  "case": "B",
+  "mode": 2,
+  "count": 5,
+  "weapon": [
+    0,
+    0,
+    0
+  ],
+  "source_sha256": "f6fb1b594f1642b8318b199f92b9f367470ea279d3f94ca38542ffd7610dc0ad",
+  "draft_sha256": "dbc75e2878d1b6da342ec23cc114244288445cf0f8cb7736737759bf526af34f",
+  "full_jass_sha256": "e105e1c7b0cdfccb888cc488afb2e685caafd8f09bff2d7db9168826d073c8c4",
+  "units_sha256": "82726c2649499cb19b4022d0c2b21bfd5c01ad3bf32a43ea79b775fd6b953e1c",
+  "qa_map_sha256": "8a3e6d3aa6a6cc51e6a77de08d44e3386d489277f7ebb95f6b61f72b8b9ecb54",
+  "qa_map_bytes": 16083320
+}

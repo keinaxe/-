@@ -1,0 +1,26 @@
+function PreloadFiles takes nothing returns nothing
+
+	call Preload( "Q2 1.500 BEGIN B mode=2 targets=5" )
+	call Preload( "Q2 1.500 HERO type=1213476919 owner=0 agi=25" )
+	call Preload( "Q2 1.500 TARGET label=1 handle=1049383 type=1953907796 enemy=true x=1300.000 y=2400.000 hp=5000.000" )
+	call Preload( "Q2 1.500 TARGET label=2 handle=1049302 type=1953907796 enemy=true x=1302.000 y=2400.000 hp=5000.000" )
+	call Preload( "Q2 1.500 TARGET label=3 handle=1049298 type=1953907796 enemy=true x=1304.000 y=2400.000 hp=5000.000" )
+	call Preload( "Q2 1.500 TARGET label=4 handle=1049294 type=1953907796 enemy=true x=1306.000 y=2400.000 hp=5000.000" )
+	call Preload( "Q2 1.500 TARGET label=5 handle=1049290 type=1953907796 enemy=true x=1308.000 y=2400.000 hp=5000.000" )
+	call Preload( "Q2 1.500 TURRET handle=1049380 type=1952854065 x=1000.000 y=2400.000" )
+	call Preload( "Q2 1.500 ISSUE accepted=false" )
+	call Preload( "ReplaceableTextures\\Selection\\SelectionCircleSmall.blp" )
+	call Preload( "UI\\Widgets\\Console\\Human\\infocard-armor-large.blp" )
+	call Preload( "Q2 9.500 BEFORE_CLEAN events=0 positive=0 zero=0 attacks=0 calls=0 leftover=0 pulseRef=true lifeRef=true heroSlot=true heroSlotSaved=true" )
+	call Preload( "Q2 9.500 TARGET_END label=1 hp=5000.000 x=1300.000 y=2400.000" )
+	call Preload( "Q2 9.500 TARGET_END label=2 hp=5000.000 x=1302.000 y=2400.000" )
+	call Preload( "Q2 9.500 TARGET_END label=3 hp=5000.000 x=1304.000 y=2400.000" )
+	call Preload( "Q2 9.500 TARGET_END label=4 hp=5000.000 x=1306.000 y=2400.000" )
+	call Preload( "Q2 9.500 TARGET_END label=5 hp=5000.000 x=1308.000 y=2400.000" )
+	call Preload( "Q2 9.500 AFTER_CLEAN leftover=0 pulseRef=false lifeRef=false" )
+	call Preload( "Q2 9.500 END normal" )
+	call PreloadEnd( 8.0 )
+
+endfunction
+
+
