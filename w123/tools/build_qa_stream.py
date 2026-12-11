@@ -99,6 +99,25 @@ def check_base_sha(base, expected_sha, allow_mismatch=False):
     return actual
 
 
+def open_atomic_output(out_path, input_paths):
+    """Создать уникальный временный файл РЯДОМ с выводом, не задевая ни один вход.
+
+    Уникальное имя через tempfile.mkstemp: никакого предсказуемого out.part,
+    который может оказаться чьим-то входом или ссылкой на него. Дополнительно
+    сверяем inode созданного файла со всеми входами — на случай, если каталог
+    подсунул нам ссылку.
+    """
+    out_dir = os.path.dirname(os.path.abspath(out_path)) or '.'
+    guard_ids = protected_identities(input_paths)
+    fd, tmp_path = tempfile.mkstemp(prefix='.' + os.path.basename(out_path) + '.',
+                                    suffix='.part', dir=out_dir)
+    if file_identity(tmp_path) in guard_ids:
+        os.close(fd)
+        os.unlink(tmp_path)
+        raise GuardError('временный файл совпал с одним из входов (inode): %s' % tmp_path)
+    return os.fdopen(fd, 'wb'), tmp_path
+
+
 def prepare_files(base, jass, module, workdir):
     raw_head = open(base, 'rb').read(HEADER_LEN)
     assert raw_head[:4] == b'HM3W', 'нужен заголовок HM3W'
@@ -212,7 +231,8 @@ def pack_file(path, usize):
     return struct.pack('<%dI' % len(table), *table) + bytes(out), MPQ_FILE_EXISTS | MPQ_FILE_COMPRESS
 
 
-def write_mpq(raw_head, files, out_path, hash_table_size=1024, compress=True):
+def write_mpq(raw_head, files, out_path, hash_table_size=1024, compress=True,
+              input_paths_guard=()):
     # 1. вычисляем размеры данных; сжатые файлы пакуются в отдельные временные файлы
     for f in files:
         if f['packed']:
@@ -262,11 +282,8 @@ def write_mpq(raw_head, files, out_path, hash_table_size=1024, compress=True):
     header = struct.pack('<4sIIHHIIII', b'MPQ\x1a', 32, archive_size, 0, 3,
                          hash_off, block_off, hash_table_size, len(files))
 
-    tmp_path = out_path + '.part'
-    if os.path.lexists(tmp_path):
-        os.unlink(tmp_path)
-    out = open(tmp_path, 'wb')
-    if True:
+    out, tmp_path = open_atomic_output(out_path, input_paths_guard)
+    try:
         out.write(raw_head)
         base = out.tell()
         out.write(header)
@@ -287,8 +304,13 @@ def write_mpq(raw_head, files, out_path, hash_table_size=1024, compress=True):
                 out.write(struct.pack('<%dI' % (n + 1), *table))
                 with open(f['path'], 'rb') as src:
                     shutil.copyfileobj(src, out, 1 << 20)
-    out.close()
-    os.replace(tmp_path, out_path)
+        out.close()
+        os.replace(tmp_path, out_path)
+    except BaseException:
+        out.close()
+        if os.path.lexists(tmp_path):
+            os.unlink(tmp_path)
+        raise
 
 
 def main():
@@ -321,7 +343,8 @@ def main():
     try:
         raw_head, files, raw_copied = prepare_files(base, jass, module, workdir)
         print('файлов:', len(files), '| скопировано упакованными:', raw_copied)
-        write_mpq(raw_head, files, out, compress=compress)
+        write_mpq(raw_head, files, out, compress=compress,
+                  input_paths_guard=[base, jass, module])
         print('готово:', out, os.path.getsize(out), 'байт')
     finally:
         shutil.rmtree(workdir, ignore_errors=True)

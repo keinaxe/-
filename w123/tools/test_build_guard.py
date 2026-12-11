@@ -206,6 +206,73 @@ def test_inputs_unchanged_after_unsuccessful_run():
         assert before == after, 'входные файлы не должны меняться'
 
 
+# --- защита временного пути ------------------------------------------------
+
+def test_tmp_file_never_overwrites_input_named_like_part():
+    """base называется result.w3x.part, вывод — result.w3x.
+
+    Старая версия безусловно удаляла out_path + '.part', то есть съедала бы
+    вход. Теперь имя temp уникально через mkstemp.
+    """
+    with tempfile.TemporaryDirectory() as root:
+        outdir = os.path.join(root, 'out')
+        os.makedirs(outdir)
+        base = os.path.join(outdir, 'result.w3x.part')
+        with open(base, 'wb') as fh:
+            fh.write(b'IMPORTANT-BASE' * 50)
+        jass = os.path.join(root, 'war3map.j')
+        module = os.path.join(root, 'module.j')
+        for path in (jass, module):
+            with open(path, 'wb') as fh:
+                fh.write(b'x')
+        before = sha(base)
+        out = os.path.join(outdir, 'result.w3x')
+        # фикстура не валидная карта, поэтому сборка упадёт — но вход обязан выжить
+        run_tool(base, jass, module, out)
+        assert sha(base) == before, 'вход с именем *.part не должен быть удалён'
+        assert os.path.exists(base)
+
+
+def test_tmp_file_is_not_a_symlink_to_input():
+    """Если в каталоге вывода заранее лежит symlink под наш temp — не идём по нему."""
+    with tempfile.TemporaryDirectory() as root:
+        base, jass, module, outdir = make_fixture(root)
+        out = os.path.join(outdir, 'res.w3x')
+        # подсовываем ссылку с вероятным именем (старый код брал ровно out.part)
+        planted = out + '.part'
+        os.symlink(base, planted)
+        before = sha(base)
+        run_tool(base, jass, module, out)
+        assert sha(base) == before, 'подсунутая ссылка не должна приводить к записи в базу'
+
+
+def test_atomic_output_helper_refuses_inode_collision():
+    with tempfile.TemporaryDirectory() as root:
+        base, jass, module, outdir = make_fixture(root)
+        out = os.path.join(outdir, 'res.w3x')
+        handle, tmp_path = B.open_atomic_output(out, [base, jass, module])
+        try:
+            assert os.path.dirname(os.path.abspath(tmp_path)) == os.path.abspath(outdir), \
+                'временный файл обязан лежать рядом с выводом (атомарный replace)'
+            assert B.file_identity(tmp_path) not in B.protected_identities([base, jass, module])
+        finally:
+            handle.close()
+            os.unlink(tmp_path)
+
+
+def test_atomic_output_permissions_are_private_until_replaced():
+    with tempfile.TemporaryDirectory() as root:
+        base, jass, module, outdir = make_fixture(root)
+        out = os.path.join(outdir, 'res.w3x')
+        handle, tmp_path = B.open_atomic_output(out, [base, jass, module])
+        try:
+            mode = os.stat(tmp_path).st_mode & 0o777
+            assert mode == 0o600, 'mkstemp должен дать права 0600: %o' % mode
+        finally:
+            handle.close()
+            os.unlink(tmp_path)
+
+
 def main():
     tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith('test_')]
     failed = []
