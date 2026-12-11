@@ -1,0 +1,4 @@
+items/qa/*.w3x
+__pycache__/
+*.pyc
+items/*.w3x
