@@ -34,6 +34,27 @@ for shop, lst in SHOPS.items():
     for it in lst:
         WHERE.setdefault(it, []).append(shop)
 
+def craft_cost(rid, _seen=None):
+    """РЕКУРСИВНАЯ стоимость сборки: цена листьев из лавок + все свитки цепочки.
+
+    Результаты рецептов в лавках не продаются, поэтому цена igol результата —
+    справочная величина, а не цена покупки. Считать надо по дереву.
+    """
+    _seen = _seen or set()
+    if rid in _seen:
+        raise ValueError('цикл в рецептах: %s' % rid)
+    _seen = _seen | {rid}
+    _res, comps, _b, _e = B.RECIPES[rid]
+    total = B.recipe_cost_of(rid)
+    for c in comps:
+        inner = B._RECIPE_OF.get(c)
+        if inner:
+            total += craft_cost(inner, _seen)
+        else:
+            total += B.price_of(c)
+    return total
+
+
 # исходные описания результатов (1.7) — берём вкусовую часть
 _ORIG = B._load('orig_ides.json')
 
@@ -227,12 +248,15 @@ def tooltip_body(rid):
     sl = stat_lines(stats)
     if sl:
         lines.append('; '.join(sl) + '.')
-    price = B.price_of(res)          # фактическая цена в карте
     scroll = B.recipe_cost_of(rid)
-    lines.append('|cffffcc00Цена предмета:|r %d зол.' % price)
+    total = craft_cost(rid)
+    lines.append('|cffffcc00Стоимость сборки:|r %d зол.' % total)
     lines.append('|cffffcc00Из чего собирается:|r')
     for c in comps:
-        lines.append('  • %s (%d зол. в лавке)' % (B.name_of(c), B.price_of(c)))
+        if c in B._RECIPE_OF:
+            lines.append('  • %s (собирается, %d зол.)' % (B.name_of(c), craft_cost(B._RECIPE_OF[c])))
+        else:
+            lines.append('  • %s (лавка, %d зол.)' % (B.name_of(c), B.price_of(c)))
     lines.append('|cffffcc00Свиток рецепта:|r %d зол.' % scroll)
     return '|n'.join(lines)
 
@@ -252,12 +276,15 @@ def describe_scroll(rid):
     res, comps, bonus, eff = B.RECIPES[rid]
     tier = tier_of(rid)
     scroll = B.recipe_cost_of(rid)
-    price = B.price_of(res)          # фактическая цена результата в карте
+    total = craft_cost(rid)
     lines = ['%s[Свиток]|r %s' % (COLOR[tier], B.name_of(rid))]
     lines.append('|cffffcc00Собирается в:|r %s' % B.name_of(res))
     lines.append('|cffffcc00Компоненты:|r')
     for c in comps:
-        lines.append('  • %s (%d зол. в лавке)' % (B.name_of(c), B.price_of(c)))
+        if c in B._RECIPE_OF:
+            lines.append('  • %s (собирается, %d зол.)' % (B.name_of(c), craft_cost(B._RECIPE_OF[c])))
+        else:
+            lines.append('  • %s (лавка, %d зол.)' % (B.name_of(c), B.price_of(c)))
     lines.append('|cffffcc00Цена свитка:|r %d зол.' % scroll)
-    lines.append('|cffffcc00Цена предмета в лавке:|r %d зол.' % price)
+    lines.append('|cffffcc00Стоимость сборки:|r %d зол.' % total)
     return '|n'.join(lines)

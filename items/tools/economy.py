@@ -88,6 +88,19 @@ def main(argv):
     for (rank, trait), codes in sorted(ranks.items()):
         print('  ранг %d, trait %d: %2d типов' % (rank, trait, len(codes)))
 
+    if '--expected' in argv:
+        print('ожидаемый доход по волнам (модель, казначей 20%, trait4 1/5):')
+        print('%6s %7s %9s %9s %9s' % ('волна', 'мобов', 'с мобов', 'казначей', 'итого'))
+        for w in range(1, 51):
+            r = expected_wave_income(w)
+            if w <= 5 or w % 10 == 0:
+                print('%6d %7d %9.0f %9.2f %9.0f'
+                      % (w, r['creatures'], r['mob'], r['treasure'], r['total']))
+        for share in (1.0, 0.8, 0.6):
+            _rows, tot = expected_total(50, 1, share)
+            print('  доля убийств герою %3d%%: %6.0f за 50 волн' % (share * 100, tot))
+        return 0
+
     if '--waves' in argv:
         print('\nнаграда за 1 моба по формуле (5 + номер волны):')
         print('%6s %10s %10s %10s' % ('волна', 'обычный', 'ранг 2', 'ранг 3'))
@@ -113,10 +126,6 @@ def main(argv):
         print('--- %s' % label)
         print((blk or 'не найдено').replace('\r\n', '\n')[:400])
     return 0
-
-
-if __name__ == '__main__':
-    sys.exit(main(sys.argv))
 
 
 # --- модель дохода волны (из кода, не игровой тест) -------------------------
@@ -202,3 +211,47 @@ def markup_table():
                     'tier': TX.tier_of(rid), 'craft': craft, 'igol': igol,
                     'delta': igol - craft})
     return out
+
+def treasure_spawn(w):
+    """Вероятность появления казначея: CD_CreateTreasure.
+
+    20%, и только на волнах 1..50, НЕ кратных 5.
+    """
+    if w < 1 or w > 50 or w % 5 == 0:
+        return 0.0
+    return 0.20
+
+
+def expected_wave_income(w, humans=1, kill_share=1.0):
+    """Ожидаемый доход волны с учётом вероятностей.
+
+    - награда за моба идёт ТОЛЬКО убийце: kill_share — доля убийств герою;
+    - казначей появляется с 20% и даёт 50 каждому ТОЛЬКО если убит им;
+    - элит: 1 + (w-1)/15, каждая заменяет обычного;
+    - trait==4 (1 из 5 особых) даёт +25% — учитываем средним.
+    """
+    n = wave_creatures(w, humans)
+    e = min(wave_elites(w), n)
+    base = bounties(w)
+    elite = bounties(w, 2)
+    normal = max(0, n - e)
+    mob = (normal * base + e * elite)
+    # средняя надбавка trait==4: ~1/5 особых, +25%
+    mob *= (1 + 0.25 / 5.0)
+    mob *= kill_share
+    t = 50.0 * treasure_spawn(w) * kill_share
+    clear = 0 if w == 50 else 100
+    return {'wave': w, 'creatures': n, 'elites': e,
+            'mob': mob, 'treasure': t, 'clear': clear,
+            'total': mob + t + clear,
+            'treasure_chance': treasure_spawn(w)}
+
+
+def expected_total(waves=50, humans=1, kill_share=1.0):
+    rows = [expected_wave_income(w, humans, kill_share) for w in range(1, waves + 1)]
+    return rows, sum(r['total'] for r in rows)
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv))
+

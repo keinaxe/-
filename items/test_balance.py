@@ -319,99 +319,84 @@ class TestPackageIntegrity(unittest.TestCase):
 
 
 class TestTooltipMatchesModel(unittest.TestCase):
-    """Решение основного агента (12:33Z): в подсказке — РЕАЛЬНЫЕ цены карты.
+    """Решение основного агента 13:02Z: показываем «Стоимость сборки».
 
-    Цена предмета в тексте должна совпадать с той, что игра берёт из igol.
-    Сумма компонентов + свиток итогом не объявляется.
+    Результаты рецептов в лавках не продаются, поэтому «цена предмета»
+    вводила в заблуждение. Считаем рекурсивно по дереву: листья из лавок
+    + все свитки цепочки. Доступность каждого листа проверяется отдельно.
     """
 
-    def test_item_price_matches_card(self):
-        """Цена предмета в теле тултипа == igol результата в карте."""
-        import texts as TX
-        import re as _re
-        for rid in B.RECIPES:
-            res = B.RECIPES[rid][0]
-            body = TX.tooltip_body(rid)
-            m = _re.search(r'Цена предмета:\|r (\d+)', body)
-            self.assertIsNotNone(m, rid)
-            self.assertEqual(int(m.group(1)), B.price_of(res), rid)
-
-    def test_scroll_price_matches_card(self):
-        import texts as TX
-        import re as _re
-        for rid in B.RECIPES:
-            body = TX.tooltip_body(rid)
-            m = _re.search(r'Свиток рецепта:\|r (\d+)', body)
-            self.assertIsNotNone(m, rid)
-            self.assertEqual(int(m.group(1)), B.recipe_cost_of(rid), rid)
-
-    def test_no_sum_claimed_as_total(self):
-        """Текст не обещает, что компоненты + свиток = цена предмета."""
+    def test_no_misleading_shop_price(self):
+        """Строки «в лавке» для результата больше нет."""
         import texts as TX
         for rid in B.RECIPES:
             for text in (TX.tooltip_body(rid), TX.describe_scroll(rid)):
-                self.assertNotIn('Итого за сборку', text, rid)
-                self.assertNotIn('сумма', text.lower(), rid)
+                self.assertNotIn('Цена предмета в лавке', text, rid)
+                self.assertNotIn('Цена предмета:', text, rid)
 
-    def test_scroll_card_price_matches(self):
-        """Описание свитка показывает ту же цену, что игра."""
+    def test_craft_cost_matches_text(self):
+        """Число в тексте == рекурсивный расчёт."""
         import texts as TX
         import re as _re
         for rid in B.RECIPES:
-            res = B.RECIPES[rid][0]
-            text = TX.describe_scroll(rid)
-            m = _re.search(r'Цена предмета в лавке:\|r (\d+)', text)
-            self.assertIsNotNone(m, rid)
-            self.assertEqual(int(m.group(1)), B.price_of(res), rid)
+            body = TX.tooltip_body(rid)
+            scroll = TX.describe_scroll(rid)
+            want = TX.craft_cost(rid)
+            m1 = _re.search(r'Стоимость сборки:\|r (\d+)', body)
+            m2 = _re.search(r'Стоимость сборки:\|r (\d+)', scroll)
+            self.assertIsNotNone(m1, rid)
+            self.assertIsNotNone(m2, rid)
+            self.assertEqual(int(m1.group(1)), want, rid)
+            self.assertEqual(int(m2.group(1)), want, rid)
 
-    def test_component_prices_in_body(self):
-        """Цены компонентов — их igol в карте, а не пересчёт модели."""
+    def test_components_listed_with_source(self):
+        """Каждый прямой компонент указан с пометкой источника."""
         import texts as TX
         for rid in B.RECIPES:
             body = TX.tooltip_body(rid)
             for c in B.RECIPES[rid][1]:
-                self.assertIn('(%d зол. в лавке)' % B.price_of(c), body, (rid, c))
+                bank = 'собирается' if c in B._RECIPE_OF else 'лавка'
+                self.assertIn('%s (%s,' % (B.name_of(c), bank), body, (rid, c))
 
-    def test_no_price_of_model_leaks(self):
-        """В строке цены предмета стоит картовая цена, а не цена модели.
-
-        Проверяем именно строки цены: «1800» может законно стоять как цена
-        компонента другого предмета, поэтому поиск по всему тексту дал бы
-        ложное срабатывание.
-        """
-        import texts as TX
-        import re as _re
-        for rid in B.RECIPES:
-            res = B.RECIPES[rid][0]
-            model = B.price_of_item(res)
-            card = B.price_of(res)
-            if model == card:
-                continue
-            body = TX.tooltip_body(rid)
-            scroll = TX.describe_scroll(rid)
-            m1 = _re.search(r'Цена предмета:\|r (\d+)', body)
-            m2 = _re.search(r'Цена предмета в лавке:\|r (\d+)', scroll)
-            self.assertEqual(int(m1.group(1)), card, rid)
-            self.assertEqual(int(m2.group(1)), card, rid)
-            self.assertNotEqual(int(m1.group(1)), model, rid)
-            self.assertNotEqual(int(m2.group(1)), model, rid)
-
-    def test_no_stale_numbers_from_orig(self):
-        """Старые числа из data/recipes.json не должны попадать в тултип."""
+    def test_all_leaves_available_in_shops(self):
+        """Лист дерева сборки обязан продаваться в лавке — иначе сборка невозможна."""
         import texts as TX
         import json as _json
-        with open(os.path.join(B.DATA, 'recipes.json'), encoding='utf-8') as f:
-            rec = _json.load(f)
-        for rid in list(B.RECIPES)[:10]:
-            old = rec.get(rid, {}).get('desc', '')
-            new = TX.tooltip_body(rid)
-            import re as _re
-            m = _re.search(r'СТОИМОСТЬ РЕЦЕПТА:\|r \|cffffd700(\d+)', old)
-            if m:
-                old_scroll = int(m.group(1))
-                real = B.recipe_cost_of(rid)
-                if old_scroll != real:
-                    self.assertNotIn('Свиток рецепта:|r %d' % old_scroll, new, rid)
+        shops = B._load('apply-meta.json')['SHOPS']
+        where = set()
+        for lst in shops.values():
+            where.update(lst)
+
+        def leaves(rid, seen=None):
+            seen = seen or set()
+            out = []
+            for c in B.RECIPES[rid][1]:
+                inner = B._RECIPE_OF.get(c)
+                if inner and c not in seen:
+                    out += leaves(inner, seen | {c})
+                else:
+                    out.append(c)
+            return out
+
+        for rid in B.RECIPES:
+            for leaf in leaves(rid):
+                self.assertIn(leaf, where, '%s: %s нет в лавках' % (rid, B.name_of(leaf)))
+
+    def test_scroll_costs_included(self):
+        """Стоимость сборки включает свитки всей цепочки, не только своего."""
+        import texts as TX
+        for rid in B.RECIPES:
+            comps = B.RECIPES[rid][1]
+            scrolls = B.recipe_cost_of(rid)
+            for c in comps:
+                inner = B._RECIPE_OF.get(c)
+                if inner:
+                    scrolls += B.recipe_cost_of(inner)
+                    for cc in B.RECIPES[inner][1]:
+                        if cc in B._RECIPE_OF:
+                            scrolls += B.recipe_cost_of(B._RECIPE_OF[cc])
+            if scrolls > B.recipe_cost_of(rid):
+                self.assertGreaterEqual(TX.craft_cost(rid), scrolls, rid)
 
 
 class TestImportHasNoSideEffects(unittest.TestCase):
