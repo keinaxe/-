@@ -12,6 +12,10 @@ globals
     integer W5O_early=0
     integer W5O_gap=0
     integer W5O_overflow=0
+    integer W5O_unknownSource=0
+    integer W5O_unknownTarget=0
+    integer W5O_lastSource=-1
+    integer W5O_lastTarget=-1
     integer W5O_cap=16
     boolean W5O_cleaned=false
     real W5O_started=0.00
@@ -25,6 +29,10 @@ function W5O_Reset takes nothing returns nothing
     set W5O_early=0
     set W5O_gap=0
     set W5O_overflow=0
+    set W5O_unknownSource=0
+    set W5O_unknownTarget=0
+    set W5O_lastSource=-1
+    set W5O_lastTarget=-1
     set W5O_cap=16
     set W5O_cleaned=false
     set W5O_started=0.00
@@ -72,6 +80,12 @@ function W5O_Begin takes integer a, integer b, integer c, integer ga, integer gb
         return false
     endif
     if W5O_phase==3 then
+        // Synthetic limit only, NOT measured or approved for Warcraft.
+        if at-W5O_last>0.25 then
+            set W5O_phase=7
+            set W5O_reason=10
+            return false
+        endif
         if ha!=W5O_after[0] or hb!=W5O_after[1] or hc!=W5O_after[2] then
             set W5O_phase=6
             set W5O_reason=3
@@ -91,17 +105,25 @@ function W5O_Begin takes integer a, integer b, integer c, integer ga, integer gb
     endif
     return true
 endfunction
-function W5O_Events takes integer role, integer count, real at returns nothing
+function W5O_Events takes integer role, integer source, integer count, real at returns nothing
     local integer index=0
     if W5O_phase!=1 and W5O_phase!=2 and W5O_phase!=3 and W5O_phase!=4 then
         return
     endif
-    if at<W5O_last or count<=0 then
+    if at<W5O_last or count<=0 or role < -1 or role > 2 or source < -1 or source > 3 then
         set W5O_phase=7
         set W5O_reason=4
         return
     endif
     set W5O_last=at
+    set W5O_lastTarget=role
+    set W5O_lastSource=source
+    if role==-1 then
+        set W5O_unknownTarget=W5O_unknownTarget+count
+    endif
+    if source==-1 or source==3 then
+        set W5O_unknownSource=W5O_unknownSource+count
+    endif
     if W5O_phase==1 then
         set W5O_early=W5O_early+count
     elseif W5O_phase==3 then
