@@ -11,7 +11,7 @@ class StaticChecks(unittest.TestCase):
     def test_order(self):
         s = section('W5K_Start')
         tokens = ['set W5K_damage=CreateTrigger()', 'set W5K_clock=CreateTimer()',
-                  'call TriggerAddAction(', 'call TimerStart(W5K_clock',
+                  'set damageAction=TriggerAddAction(', 'call TimerStart(W5K_clock',
                   'set W5K_enemy=CreateUnit(', 'set enemyEvent=TriggerRegisterUnitEvent(',
                   'set W5K_ally=CreateUnit(', 'set allyEvent=TriggerRegisterUnitEvent(',
                   'set W5K_enemyInitial=GetWidgetLife(', 'set W5K_preInitial=W5K_events',
@@ -29,6 +29,11 @@ class StaticChecks(unittest.TestCase):
         self.assertIn('W5K_preInitial',s)
         self.assertLess(s.index('if W5K_cleaned then'), s.index('call W5K_Dispose()'))
         self.assertLess(s.index('set W5K_cleaned=true'), s.index('call W5K_Dispose()'))
+    def test_action_and_clock_guards_present(self):
+        s=section('W5K_Start')
+        self.assertIn('if damageAction==null then',s)
+        self.assertIn('TimerGetElapsed(W5K_clock)>=10.00',s)
+        self.assertIn('TimerGetRemaining(W5K_clock)<5.00',s)
     def test_no_damage_or_field_calls(self):
         self.assertNotIn('UnitDamageTarget(', S)
         self.assertNotIn('TV_VoidTick(', S)

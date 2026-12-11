@@ -123,6 +123,7 @@ function W5K_Start takes nothing returns nothing
     local rect r=null
     local event enemyEvent=null
     local event allyEvent=null
+    local triggeraction damageAction=null
     local real x
     local real y
     if W5K_started then
@@ -162,7 +163,11 @@ function W5K_Start takes nothing returns nothing
                         call W5K_Dispose()
                         call W5K_Send("K ALLOC FAIL")
                     else
-                        call TriggerAddAction(W5K_damage,function W5K_Damaged)
+                        set damageAction=TriggerAddAction(W5K_damage,function W5K_Damaged)
+                        if damageAction==null then
+                            call W5K_Dispose()
+                            call W5K_Send("K ACTION FAIL")
+                        else
                         call TimerStart(W5K_clock,20.00,false,function W5K_ClockExpire)
                         set W5K_enemy=CreateUnit(Player(10),'tvDT',x+180.00,y,0.00)
                         if W5K_enemy!=null then
@@ -190,8 +195,14 @@ function W5K_Start takes nothing returns nothing
                             set W5K_enemyInitial=GetWidgetLife(W5K_enemy)
                             set W5K_allyInitial=GetWidgetLife(W5K_ally)
                             set W5K_preInitial=W5K_events
-                            call TimerStart(W5K_end,3.00,false,function W5K_End)
-                            call W5K_Send("K START")
+                            if TimerGetElapsed(W5K_clock)>=10.00 or TimerGetRemaining(W5K_clock)<5.00 then
+                                call W5K_Dispose()
+                                call W5K_Send("K CLOCK FAIL")
+                            else
+                                call TimerStart(W5K_end,3.00,false,function W5K_End)
+                                call W5K_Send("K START")
+                            endif
+                        endif
                         endif
                     endif
                 endif
@@ -201,6 +212,7 @@ function W5K_Start takes nothing returns nothing
             call RemoveRect(r)
         endif
     endif
+    set damageAction=null
     set enemyEvent=null
     set allyEvent=null
     set r=null
